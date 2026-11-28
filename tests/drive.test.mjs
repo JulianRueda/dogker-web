@@ -20,6 +20,6 @@ const { sql } = plan(live);
 assert.ok(sql.some((s) => /price = 29800/.test(s) && /'S \(2 cm\)'/.test(s)));
 assert.ok(sql.some((s) => /in_stock = false/.test(s) && /'M \(3 cm\)'/.test(s)));
 
-for (const m of readFileSync(new URL("../supabase/fotos-extra-2.sql", import.meta.url), "utf8").matchAll(/'\/imagenes\/([^']+)'/g))
+for (const m of ["fotos-extra-2.sql", "fotos-finales.sql"].map((f) => readFileSync(new URL(`../supabase/${f}`, import.meta.url), "utf8")).join("\n").matchAll(/'\/imagenes\/([^']+)'/g))
   assert.ok(existsSync(new URL(`../public/imagenes/${m[1]}`, import.meta.url)), m[1]);
 console.log("drive ok");

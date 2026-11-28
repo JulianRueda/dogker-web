@@ -39,17 +39,16 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 .cart-btn{white-space:nowrap;margin-left:auto;display:inline-flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 12px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:600}
 .cart-btn .count{min-width:30px;height:30px;border-radius:999px;background:var(--red);display:grid;place-items:center;font-size:13px}
 .only-desktop{display:none}
-.header__end{display:contents} /* en móvil el buscador y el botón siguen el flujo del header */
+.header__end{display:contents}
 @media (min-width:1024px){
   :root{--gut:80px}
   .only-mobile{display:none}.only-desktop{display:inline}
   /* 3 columnas iguales: el menú queda en el centro real de la página */
-  .header__row{min-height:88px;padding:0 var(--gut);display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(330px,1fr);gap:24px}
+  .header__row{min-height:88px;padding:0 var(--gut);display:grid;grid-template-columns:minmax(150px,1fr) auto minmax(150px,1fr);gap:24px}
   .logo{justify-self:start}
   .logo img{width:150px}
   .nav{display:flex;gap:28px}
   .header__end{display:flex;justify-content:flex-end;align-items:center;gap:12px}
-  .search{order:0;flex:0 1 280px;min-width:160px}
   .cart-btn{margin-left:0;padding-left:18px}
 }
 .nav.open{display:flex;flex-direction:column;flex-basis:100%;order:6;gap:2px;padding:8px 0}
@@ -76,12 +75,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 .legal h2{font-size:clamp(1.4rem,2.4vw,1.9rem);margin:36px 0 12px;color:var(--red-press)}
 .legal p,.legal li{color:var(--ink-2);line-height:1.65}
 .legal ul{padding-left:20px;display:grid;gap:8px}
-.contact{display:grid;gap:32px;margin-top:8px}
+.contact{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;margin-top:8px}
 @media (min-width:900px){.contact{grid-template-columns:1.1fr 1fr;gap:64px;align-items:start}}
 .contact__list{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:18px}
 .contact__list li{display:flex;gap:14px;align-items:flex-start}
 .contact__list .ic{color:var(--red);width:24px;height:24px;margin-top:2px}
-.contact__list a{font-weight:600}
+.contact__list a{font-weight:600;overflow-wrap:anywhere}
 .contact__form{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px;display:grid;gap:16px}
 .cf{display:grid;gap:6px;font-weight:600;font-size:14px}
 .cf input,.cf select,.cf textarea{font:inherit;font-weight:400;font-size:15px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
@@ -148,9 +147,9 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 @media (min-width:1024px){.cats a{width:128px;margin-right:24px;font-size:15px}}
 
 /* product grid + card */
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:28px 12px}
-@media (min-width:768px){.grid{grid-template-columns:repeat(3,1fr);gap:40px 20px}}
-@media (min-width:1200px){.grid{grid-template-columns:repeat(4,1fr);gap:40px 24px}}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 12px}
+@media (min-width:768px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 20px}}
+@media (min-width:1200px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px}}
 .card{display:flex;flex-direction:column;gap:12px;position:relative}
 .card__media{position:relative;display:block;aspect-ratio:.9;border-radius:var(--r);overflow:hidden;background:var(--card);border:1px solid var(--line)}
 .card__media img{width:100%;height:100%;object-fit:cover;transform:scale(1.36)}
@@ -158,10 +157,12 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 .card:hover .card__media{border-color:var(--ink-3)}
 .card__media .badge{position:absolute;left:12px;top:12px}
 .card__cat{font-size:12px;color:var(--ink-2)}
-.card__name{font-weight:500;font-size:15px;text-decoration:none;line-height:1.35}
+.card__name{overflow-wrap:break-word;font-weight:500;font-size:15px;text-decoration:none;line-height:1.35}
 .card__name::after{content:"";position:absolute;inset:0}
 .card__meta{font-size:12px;color:var(--ink-2)}
-.card__row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card__row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.card__row .chip{padding:0 12px}
+@media (max-width:479px){.card .price{font-size:15px}.card .add{width:38px;height:38px}.card__media .badge{display:block;font-size:10.5px;padding:4px 8px;left:8px;top:8px;max-width:calc(100% - 16px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 .price{font-weight:600;font-size:17px;font-variant-numeric:tabular-nums}
 .add{position:relative;z-index:1;width:44px;height:44px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);display:grid;place-items:center;flex:none;transition:background-color .15s var(--ease),color .15s var(--ease)}
 .add:hover{background:var(--ink);color:#fff}
@@ -171,7 +172,8 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 
 /* catalog */
 .toolbar{position:sticky;top:var(--hh,110px);z-index:10;background:var(--page);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:24px}
-.toolbar .wrap{display:flex;gap:12px;align-items:center}
+.toolbar .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.toolbar .search{order:0;height:44px}
 .toolbar .scroller{flex:1}
 .select{height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;font-size:14px;font-weight:600;padding:0 12px}
 .empty{padding:48px;text-align:center;border:1.5px dashed var(--line);border-radius:var(--r)}
@@ -288,3 +290,5 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 .reveal{animation:rise .7s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+/* catálogo en escritorio: buscador y orden arriba, todos los filtros visibles debajo */
+@media (min-width:1024px){.toolbar{position:static}.toolbar .search{flex:0 1 360px;min-width:180px;margin-right:auto}.toolbar .scroller{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible}}

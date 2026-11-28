@@ -267,6 +267,8 @@ function renderCatalog(slug, params) {
       <p class="muted" style="margin:6px 0 0">${items.length} ${items.length === 1 ? "producto" : "productos"}</p></div>
       <button class="chip" data-share="${location.href}">${icon("share")}Compartir</button></div></div>
   <div class="toolbar"><div class="wrap">
+    <form class="search" id="searchForm" role="search"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr" for="q">Buscar productos</label><input id="q" type="search" placeholder="Buscar productos" autocomplete="off"></form>
     <div class="scroller" role="group" aria-label="Filtrar por colección">
       <a class="chip" href="${link({ col: "" })}" aria-current="${!col}">Todos</a>
       ${cols.map((c) => `<a class="chip" href="${link({ col: slugify(c) })}" aria-current="${col === slugify(c)}">${esc(c.replace(/^Peluches /, ""))}</a>`).join("")}
@@ -277,7 +279,8 @@ function renderCatalog(slug, params) {
   <div class="wrap">${items.length ? `<div class="grid">${items.map(card).join("")}</div>`
     : `<div class="empty"><h2>No encontramos productos</h2><p class="muted">Prueba con otra palabra o escríbenos y te ayudamos a encontrarlo.</p><a class="btn btn--primary" href="https://wa.me/${DK.WA_NUMBER}" target="_blank" rel="noopener">${icon("wa")}Preguntar por WhatsApp</a></div>`}</div>`;
   const sel = $("#orden"); sel.value = orden; sel.onchange = () => (location.hash = link({ orden: sel.value }));
-  if (q) $("#q").value = q;
+  $("#q").value = q || "";
+  $("#searchForm").onsubmit = (e) => { e.preventDefault(); const v = $("#q").value.trim(); location.hash = v ? "#/buscar?q=" + encodeURIComponent(v) : "#/c/todo"; };
 }
 
 // Galería de la ficha: flechas, teclado (← →) y deslizar con el dedo, también con la foto ampliada.
@@ -488,7 +491,6 @@ function wireChrome() {
   $("#cartBtn").onclick = openDrawer; $("#closeDrawer").onclick = closeDrawer; $("#backdrop").onclick = closeDrawer;
   addEventListener("keydown", (e) => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDrawer(); });
   $("#menuBtn").onclick = () => { const n = $("#mainNav"); const o = n.classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); };
-  $("#searchForm").onsubmit = (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) location.hash = "#/buscar?q=" + encodeURIComponent(q); };
   $("#zoomClose").onclick = () => $("#zoom").close();
   swipe($("#zoom"));
   addEventListener("keydown", (e) => { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && $("#mainImg") && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) galleryStep?.(e.key === "ArrowRight" ? 1 : -1); });
