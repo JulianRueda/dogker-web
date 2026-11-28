@@ -279,6 +279,11 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 .zoom::backdrop{background:rgba(43,29,26,.7)}
 .zoom img{width:100%;height:auto}
 .zoom__close{position:absolute;right:12px;top:12px;background:var(--card)}
+.pdp__nav,.zoom__nav{top:50%;right:12px}
+.pdp__nav.cats-nav--prev,.zoom__nav.cats-nav--prev{right:auto;left:12px}
+.zoom__nav[hidden]{display:none}
+@media (min-width:1024px){.pdp__nav{right:16px}.pdp__nav.cats-nav--prev{left:16px}}
+.pdp__count{position:absolute;left:16px;bottom:16px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
 
 .reveal{animation:rise .7s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}

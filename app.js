@@ -280,6 +280,14 @@ function renderCatalog(slug, params) {
   if (q) $("#q").value = q;
 }
 
+// Galería de la ficha: flechas, teclado (← →) y deslizar con el dedo, también con la foto ampliada.
+let galleryStep = null;
+function swipe(el) {
+  let x0 = null;
+  el.addEventListener("touchstart", (e) => (x0 = e.touches[0].clientX), { passive: true });
+  el.addEventListener("touchend", (e) => { const dx = e.changedTouches[0].clientX - x0; if (x0 != null && Math.abs(dx) > 40) galleryStep?.(dx < 0 ? 1 : -1); x0 = null; });
+}
+
 function renderProduct(p) {
   const g = groupOf(p); const agot = p._estado === "agotado";
   let size = (p.variants.find((v) => v.inStock) || p.variants[0])?.size ?? ""; let qty = 1;
@@ -290,17 +298,18 @@ function renderProduct(p) {
   <div class="pdp">
     <div class="pdp__gallery">
       <div class="pdp__main"><img id="mainImg" src="${esc(pic(p.imagen))}" ${srcset(p.imagen)} sizes="(min-width:1024px) 55vw, 100vw" alt="${esc(p.nombre)}" width="1080" height="1080">
-        <button class="pdp__zoom" id="zoomBtn">${icon("zoom")}Ampliar</button></div>
+        <button class="pdp__zoom" id="zoomBtn">${icon("zoom")}Ampliar</button>
+        ${p.imagenes.length > 1 ? `<button class="cats-nav pdp__nav cats-nav--prev" data-step="-1" aria-label="Foto anterior">${icon("chev")}</button><button class="cats-nav pdp__nav" data-step="1" aria-label="Foto siguiente">${icon("chev")}</button><span class="pdp__count" id="imgCount" aria-live="polite">1 / ${p.imagenes.length}</span>` : ""}</div>
       ${p.imagenes.length > 1 ? `<div class="thumbs" role="group" aria-label="Fotos">${p.imagenes.map((src, i) => `<button aria-pressed="${i === 0}" data-img="${i}" aria-label="Foto ${i + 1}"><img src="${esc(pic(src, 1))}" alt="" loading="lazy" width="76" height="76"></button>`).join("")}</div>` : ""}
     </div>
     <div>
-      <span class="badge ${agot ? "badge--ink" : "badge--ivory"}">${agot ? "Agotado temporalmente" : esc(p._col)}</span>
+      <span class="badge ${agot ? "badge--ink" : "badge--ivory"}">${agot ? "Agotado temporalmente" : esc(p._col)}</span>${!agot && p.variants.some((v) => !v.inStock) ? ' <span class="badge badge--ivory">Algunas tallas agotadas</span>' : ""}
       <h1 style="margin:12px 0 10px">${esc(g.length > 1 ? p._base : p.nombre)}</h1>
       <div class="pdp__price" id="price"></div>
       <p class="small muted" style="margin:4px 0 0">Ref. ${esc(p.id)}${p.dim ? " · " + esc(p.dim) : ""}</p>
       <p class="desc" style="margin-top:18px">${esc(cleanDesc(p.descripcion))}</p>
       ${g.length > 1 ? `<div class="opt"><div class="opt__label">Color: <b>${esc(p._variant)}</b></div><div class="opt__choices">${g.map((x) => `<a class="chip" href="#/p/${x.id}" aria-current="${x.id === p.id}">${swatchOf(x._variant) ? `<i style="width:14px;height:14px;border-radius:99px;background:${swatchOf(x._variant)}"></i>` : ""}${esc(x._variant)}</a>`).join("")}</div></div>` : ""}
-      ${showSizes(p) ? `<div class="opt"><div class="opt__label">${esc(p.vLabel)}: <b id="sizeLbl">${esc(size)}</b></div><div class="opt__choices">${p.variants.map((s) => `<button class="chip" data-size="${esc(s.size)}" aria-pressed="${s.size === size}" ${s.inStock ? "" : 'disabled title="Agotado"'}>${esc(s.size)}${s.price != null ? " · " + cop(s.price) : ""}</button>`).join("")}</div></div>` : ""}
+      ${showSizes(p) ? `<div class="opt"><div class="opt__label">${esc(p.vLabel)}: <b id="sizeLbl">${esc(size)}</b></div><div class="opt__choices">${p.variants.map((s) => `<button class="chip" data-size="${esc(s.size)}" aria-pressed="${s.size === size}" ${s.inStock ? "" : 'disabled title="Agotado"'}>${esc(s.size)}${s.inStock ? (s.price != null ? " · " + cop(s.price) : "") : " · Agotada"}</button>`).join("")}</div></div>` : ""}
       ${agot ? `<a class="btn btn--primary btn--block" href="${consultUrl(p)}" target="_blank" rel="noopener">${icon("wa")}Pregúntanos cuándo llega</a>`
         : `<div class="buy"><div class="stepper" aria-label="Cantidad"><button id="qMinus" aria-label="Quitar uno">${icon("minus")}</button><span id="qty" aria-live="polite">1</span><button id="qPlus" aria-label="Agregar uno">${icon("plus")}</button></div>
         <button class="btn btn--primary" id="addBtn">Agregar a Mi pedido</button></div>`}
@@ -324,7 +333,20 @@ function renderProduct(p) {
   };
   paint();
   main.querySelectorAll("[data-size]").forEach((b) => b.onclick = () => { size = b.dataset.size; main.querySelectorAll("[data-size]").forEach((x) => x.setAttribute("aria-pressed", x === b)); $("#sizeLbl").textContent = size; paint(); });
-  main.querySelectorAll("[data-img]").forEach((b) => b.onclick = () => { img = +b.dataset.img; const m = $("#mainImg"); m.removeAttribute("srcset"); m.src = pic(p.imagenes[img]); main.querySelectorAll("[data-img]").forEach((x) => x.setAttribute("aria-pressed", x === b)); });
+  const n = p.imagenes.length;
+  const show = (i) => {
+    if (n < 2) return;
+    img = (i + n) % n; const m = $("#mainImg"); m.removeAttribute("srcset"); m.src = pic(p.imagenes[img]);
+    main.querySelectorAll("[data-img]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.img === img));
+    main.querySelector(`[data-img="${img}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    $("#imgCount").textContent = `${img + 1} / ${n}`;
+    if ($("#zoom").open) $("#zoomImg").src = pic(p.imagenes[img]);
+  };
+  main.querySelectorAll("[data-img]").forEach((b) => b.onclick = () => show(+b.dataset.img));
+  main.querySelectorAll("[data-step]").forEach((b) => b.onclick = () => show(img + +b.dataset.step));
+  document.querySelectorAll("[data-zstep]").forEach((b) => { b.hidden = n < 2; b.onclick = () => show(img + +b.dataset.zstep); });
+  galleryStep = (d) => show(img + d);
+  swipe($(".pdp__main"));
   if ($("#qPlus")) { $("#qPlus").onclick = () => { qty = Math.min(99, qty + 1); $("#qty").textContent = qty; paint(); }; $("#qMinus").onclick = () => { qty = Math.max(1, qty - 1); $("#qty").textContent = qty; paint(); }; $("#addBtn").onclick = () => addToCart(p, size, qty); }
   $("#zoomBtn").onclick = () => { $("#zoomImg").src = pic(p.imagenes[img] || p.imagen); $("#zoomImg").alt = p.nombre; $("#zoom").showModal(); };
 }
@@ -468,6 +490,8 @@ function wireChrome() {
   $("#menuBtn").onclick = () => { const n = $("#mainNav"); const o = n.classList.toggle("open"); $("#menuBtn").setAttribute("aria-expanded", o); };
   $("#searchForm").onsubmit = (e) => { e.preventDefault(); const q = $("#q").value.trim(); if (q) location.hash = "#/buscar?q=" + encodeURIComponent(q); };
   $("#zoomClose").onclick = () => $("#zoom").close();
+  swipe($("#zoom"));
+  addEventListener("keydown", (e) => { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && $("#mainImg") && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) galleryStep?.(e.key === "ArrowRight" ? 1 : -1); });
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-add]");
     if (a) { e.preventDefault(); const p = BY[a.dataset.add]; if (a.dataset.pick) location.hash = "#/p/" + p.id; else addToCart(p, p.variants[0]?.size || "", 1); return; }
