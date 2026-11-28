@@ -152,6 +152,8 @@ function renderHome() {
   document.title = "Dögker · Productos premium para tu mascota";
   const feat = P.filter((p) => p.featured);
   const hero = BY[t("hero_product_ref")] || feat[0] || P[0];
+  // Carrusel del hero: el producto del hero y luego una foto por categoría (solo cambian las imágenes, el texto queda fijo).
+  const slides = [hero, ...P.filter((p) => p._estado !== "agotado")].filter((p, i, a) => p && a.findIndex((x) => x._col === p._col) === i).slice(0, 8);
   const arena = BY[t("arena_product_ref")];
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
   const d = deliveryEstimate(new Date());
@@ -163,8 +165,9 @@ function renderHome() {
       <p>${esc(t("hero_subtitle"))}</p>
       <div class="hero__cta"><a class="btn btn--primary" href="${esc(t("hero_cta_primary_link"))}">${esc(t("hero_cta_primary_text"))}</a><a class="btn btn--secondary" href="${esc(t("hero_cta_secondary_link"))}">${esc(t("hero_cta_secondary_text"))}</a></div>
     </div>
-    ${hero ? `<figure class="reveal" style="margin:0"><a class="hero__art" href="#/p/${hero.id}"><img src="${esc(pic(hero.imagen))}" ${srcset(hero.imagen)} sizes="(min-width:1024px) 50vw, 100vw" alt="${esc(hero.nombre)}" width="1080" height="1080" fetchpriority="high"></a>
-      <figcaption class="hero__cap"><span>${esc(hero.nombre)}${hero.dim ? " · " + esc(hero.dim) : ""}</span><b>${priceLabel(hero)}</b></figcaption></figure>` : ""}
+    ${slides.length ? `<figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
+      <div class="hero__art">${slides.map((p, i) => `<a class="hero__slide" href="#/c/${p._dept?.slug || "todo"}?col=${slugify(p._col)}" ${i ? 'tabindex="-1" aria-hidden="true"' : 'aria-current="true"'}><img src="${esc(pic(p.imagen))}" ${srcset(p.imagen)} sizes="(min-width:1024px) 50vw, 100vw" alt="${esc(p._col)}" width="1080" height="1080" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></a>`).join("")}</div>
+      <div class="hero__dots" role="group" aria-label="Elegir categoría">${slides.map((p, i) => `<button data-slide="${i}" aria-label="${esc(p._col)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
     </div></section>
 
   <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="#/c/todo">Ver todo${icon("arrow")}</a></div>
@@ -192,6 +195,7 @@ function renderHome() {
     ${deliveryBlock(d)}
   </section>`;
   startCatSlider();
+  startHeroSlider();
 }
 
 // Todas las categorías (menú + colecciones con productos) en una cinta infinita: la lista va dos veces y se desplaza -50%.
@@ -202,6 +206,29 @@ function catSlider() {
   return `<div class="cats-wrap"><button class="cats-nav cats-nav--prev" data-cats="-1" aria-label="Categorías anteriores">${icon("chev")}</button>
     <div class="cats-slider" id="catsSlider" role="region" aria-label="Categorías"><div class="cats">${html(false)}${html(true)}</div></div>
     <button class="cats-nav" data-cats="1" aria-label="Más categorías">${icon("chev")}</button></div>`;
+}
+
+// Carrusel del hero: cambia de foto cada 4 s con un fundido; se pausa con el mouse encima o con la pestaña oculta.
+let heroTimer = 0;
+function startHeroSlider() {
+  clearInterval(heroTimer);
+  const slides = [...document.querySelectorAll(".hero__slide")], dots = [...document.querySelectorAll("[data-slide]")];
+  if (slides.length < 2) return;
+  let cur = 0, hover = false;
+  const show = (i) => {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => { const on = k === cur; s.toggleAttribute("aria-current", on); s.setAttribute("aria-hidden", !on); s.tabIndex = on ? 0 : -1; });
+    dots.forEach((d, k) => d.setAttribute("aria-pressed", k === cur));
+  };
+  dots.forEach((d) => (d.onclick = () => show(+d.dataset.slide)));
+  const fig = $(".hero__fig");
+  fig.addEventListener("pointerenter", () => (hover = true)); fig.addEventListener("pointerleave", () => (hover = false));
+  fig.addEventListener("focusin", () => (hover = true)); fig.addEventListener("focusout", () => (hover = false));
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // sin cambio automático, solo con los puntos
+  heroTimer = setInterval(() => {
+    if (!fig.isConnected) return clearInterval(heroTimer);
+    if (!hover && !document.hidden) show(cur + 1);
+  }, 4000);
 }
 
 // Cinta con scroll real (así cargan las fotos diferidas y se puede deslizar con el dedo). Bucle: al pasar la mitad, vuelve -mitad.
