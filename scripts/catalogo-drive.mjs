@@ -71,7 +71,9 @@ const MAP = [
   ["juguete deluxe garrita gatuna", ["juguete-deluxe-garrita-gatuna"]], ["juguete deluxe garrita felina", ["juguete-deluxe-garrita-felina-catnip"]],
 ];
 // Fichas del Word que no se tocan a propósito (variantes por diseño/tamaño ya cargadas, o ficha confusa).
-const SKIP = ["comedero importado deluxe", "collar para gato corazones-"];
+const SKIP = ["comedero importado deluxe", "collar para gato corazones-",
+  // Están en el Word pero no existen (cliente, 28-nov): se borraron de la tienda.
+  "peluche importado tiburon", "juguete dumbbell", "juguete deluxe garrita", "bolsas biodegradables"];
 // Productos que se ocultan (no se borran): repetidos o fuera del Word. slug -> razón
 export const DUPLICATES = {
   "collar-para-gatos-huellitas": "repite «Collar para gatos» (Huellitas), que es el que tiene fotos",
@@ -82,7 +84,7 @@ export const DUPLICATES = {
 };
 const RENAME = { "collar-para-gatos": "Collar para gatos Huellitas" };
 // Presentaciones que el Word deja «fuera del lanzamiento»: se quitan (no se muestran como agotadas).
-const DROP_VARIANTS = { "bolsas-biodegradables": ["70 unidades"] };
+const DROP_VARIANTS = {};
 
 const isTitle = (l) => /disponi|agotad/i.test(l) && !/^(precio|descrip|colou?res|color|talla|verde|amarillo|rojo|para dise|collar talla|correa:)/i.test(l);
 export const BLOCKS = DOC.flatMap((l, i) => (isTitle(l) ? [i] : [])).map((i, k, a) => {
