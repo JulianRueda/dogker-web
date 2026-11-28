@@ -49,7 +49,7 @@ const MAP = [
   ["panal postquirurgico", ["panal-postquirurgico-y-antimarcas-para-macho"]],
   ["collar para gatos corazones -", ["collar-para-gato-corazones"]], ["collar para gatos coronas", ["collar-para-gatos-coronas"]],
   ["collar para gatos flores -", ["collar-para-gato-flores"]], ["collar para gatos minimalista", ["collar-para-gatos-minimalista"]],
-  ["collar para gatos huellitas", ["collar-para-gatos"]],
+  ["collar para gatos pescaditos", ["collar-para-gatos-pescaditos"]], ["collar para gatos huellitas", ["collar-para-gatos"]],
   ["collar para gatos escarchado", ["collar-para-gatos-escarchado"]], ["collar para gatos happy cats", ["collar-para-gatos-happy-cats"]],
   ["collar para gatos espina tommy", ["collar-para-gatos-espina-tommy"]], ["collar para gatos cachaco", ["collar-para-gatos-cachaco"]],
   ["collar para gatos cool cat", ["collar-para-gatos-cool-cat"]], ["collar para gatos flores delicadas", ["collar-para-gatos-flores-delicadas"]],
@@ -71,9 +71,10 @@ const MAP = [
   ["juguete deluxe garrita gatuna", ["juguete-deluxe-garrita-gatuna"]], ["juguete deluxe garrita felina", ["juguete-deluxe-garrita-felina-catnip"]],
 ];
 // Fichas del Word que no se tocan a propósito (variantes por diseño/tamaño ya cargadas, o ficha confusa).
-const SKIP = ["comedero importado deluxe", "collar para gato corazones-",
+const SKIP = ["comedero importado deluxe",
   // Están en el Word pero no existen (cliente, 28-nov): se borraron de la tienda.
-  "peluche importado tiburon", "juguete dumbbell", "juguete deluxe garrita", "bolsas biodegradables", "collar para gatos pescaditos"];
+  "peluche importado tiburon", "juguete dumbbell", "juguete deluxe garrita", "bolsas biodegradables",
+  "collar para gato corazones-"]; // Corazones Morado: no existe, nunca se creó en la tienda
 // Productos que se ocultan (no se borran): repetidos o fuera del Word. slug -> razón
 export const DUPLICATES = {
   "collar-para-gatos-huellitas": "repite «Collar para gatos» (Huellitas), que es el que tiene fotos",

@@ -1,5 +1,5 @@
 -- Productos del Word que no existen (confirmado por el cliente el 28-nov). Se borran con sus fotos y tallas (on delete cascade).
--- No incluye el Collar Corazones Morado (sí existe; se crea cuando lleguen sus fotos).
+-- El Collar Corazones Morado tampoco existe, pero nunca se creó en la tienda: no hay nada que borrar.
 begin;
 delete from public.products where slug in (
   'peluche-importado-tiburon',
@@ -7,7 +7,6 @@ delete from public.products where slug in (
   'juguete-dumbbell-m',
   'juguete-deluxe-garrita-gatuna',
   'juguete-deluxe-garrita-felina-catnip',
-  'bolsas-biodegradables',
-  'collar-para-gatos-pescaditos'
+  'bolsas-biodegradables'
 );
 commit;
