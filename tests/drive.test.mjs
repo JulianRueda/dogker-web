@@ -7,6 +7,9 @@ assert.deepStrictEqual(prices(["Precios: S: $29.100; M, L y XL: agotado"]), [{ l
 assert.deepStrictEqual(prices(["Precios:", "Collar talla S: agotado", "Correa: $42.300"]), [{ label: "Collar talla S", out: true }, { label: "Correa", price: 42300 }]);
 assert.deepStrictEqual(prices(["Precio: $37.500"]), [{ label: null, price: 37500 }]);
 assert.strictEqual(stock("Comedero Romance - NO DISPONIUBLE"), "out");
+assert.deepStrictEqual(stock("Collar Atomic - SOLO DISPONIBLE TALLA S"), ["S"]);
+assert.deepStrictEqual(stock("Arnés Honey - DISPONIBLE SOLO TALLA XS, S Y L"), ["XS", "S", "L"]);
+assert.deepStrictEqual(stock("Furmipets - Cepillo deslanador - disponible solo S"), ["S"]);
 assert.deepStrictEqual(stock("Collar Running - DISPONIBLE TALLA S, L & XL"), ["S", "L", "XL"]);
 assert.deepStrictEqual(stock("Pañal postquirúrgico y antimarcas para macho - SOLO DISPONIBLE SOLO TALLA S Y L"), ["S", "L"]);
 assert.deepStrictEqual(stock("Correa & Collar Extreme Sólido - DISPONIBLE SOLO CORREA"), ["CORREA"]);

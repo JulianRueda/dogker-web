@@ -11,7 +11,7 @@ const norm = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const MAP = [
   ["collar atomic", ["collar-atomic"]], ["collar running", ["collar-running"]],
   ["collar kronox", ["collar-kronox-fucsia", "collar-kronox-azul", "collar-kronox-turquesa"]],
-  ["peluche alargado mapache", ["peluche-mapache-alargado"]], ["correa todo mountain", ["correa-todo-mountain-negra"]],
+  ["peluche alargado mapache", ["peluche-mapache-alargado"]], ["correa todo mountain", ["correa-todo-mountain-negra", "correa-todo-mountain-gris"]],
   ["juguete interactivo mariposa", ["juguete-interactivo-mariposa"]], ["kit de juego laser", ["kit-de-juego-laser"]],
   ["juguete deluxe para gatos", ["juguete-deluxe-para-gatos"]],
   ["arenera tom", ["arenera-tom-amarillo", "arenera-tom-rojo", "arenera-tom-azul"]],
@@ -72,10 +72,13 @@ const MAP = [
 ];
 // Fichas del Word que no se tocan a propósito (variantes por diseño/tamaño ya cargadas, o ficha confusa).
 const SKIP = ["comedero importado deluxe", "collar para gato corazones-"];
-// Repetidos en la tienda: se ocultan (no se borran). slug -> razón
+// Productos que se ocultan (no se borran): repetidos o fuera del Word. slug -> razón
 export const DUPLICATES = {
   "collar-para-gatos-huellitas": "repite «Collar para gatos» (Huellitas), que es el que tiene fotos",
   "juguete-deluxe-garrita-felina": "se llama «Pelota grande Track - Verde y azul» y repite las Pelota grande Track",
+  // No están en el Word: la tienda debe coincidir con él (28-nov). Se ocultan, no se borran.
+  "juguete-de-vinilo-bananos": "no está en el Word (solo el Racimo de bananos)",
+  "desenredador-y-corta-nudos": "no está en el Word",
 };
 const RENAME = { "collar-para-gatos": "Collar para gatos Huellitas" };
 
@@ -102,7 +105,8 @@ export function prices(body) {
 // Disponibilidad por el título: null = todo disponible, "out" = agotado, [..] = solo esas tallas.
 export function stock(title) {
   if (/no disponi|agotad/i.test(title)) return "out";
-  const m = /.*solo\s+(?:talla\s+)?(.+)$/i.exec(title) || /disponible\s+talla\s+(.+)$/i.exec(title);
+  // "SOLO DISPONIBLE TALLA S", "DISPONIBLE SOLO TALLA XS, S Y L", "SOLO DISPONIBLE SOLO TALLA S Y L", "disponible solo S"
+  const m = /.*solo\s+(?:disponibles?\s+)?(?:solo\s+)?(?:talla\s+)?(.+)$/i.exec(title) || /disponible\s+talla\s+(.+)$/i.exec(title);
   if (!m) return null;
   const list = m[1].split(/,|&|\by\b/i).map((s) => s.trim()).filter(Boolean);
   return list.some((s) => /rosado/i.test(s)) ? null : list; // "solo rosado" es un color, no talla
@@ -151,7 +155,7 @@ export function plan(live) {
     }
   }
   for (const [slug, why] of Object.entries(DUPLICATES)) if (bySlug[slug]?.is_active || bySlug[slug]) {
-    sql.push(`update public.products set is_active = false where slug = ${q(slug)};`); report.push(`${slug}: OCULTO por repetido (${why})`); seen.add(slug);
+    sql.push(`update public.products set is_active = false where slug = ${q(slug)};`); report.push(`${slug}: OCULTO (${why})`); seen.add(slug);
   }
   for (const [slug, name] of Object.entries(RENAME)) if (bySlug[slug] && bySlug[slug].name !== name) { sql.push(`update public.products set name = ${q(name)} where slug = ${q(slug)};`); report.push(`${slug}: nombre → «${name}»`); }
   for (const p of live) if (!seen.has(p.slug) && !p.slug.startsWith("comedero-importado-deluxe")) report.push(`? en la tienda pero no en el Word: ${p.slug} (${p.is_active ? "visible" : "oculto"})`);
