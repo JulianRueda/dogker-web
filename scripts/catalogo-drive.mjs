@@ -81,6 +81,8 @@ export const DUPLICATES = {
   "desenredador-y-corta-nudos": "no está en el Word",
 };
 const RENAME = { "collar-para-gatos": "Collar para gatos Huellitas" };
+// Presentaciones que el Word deja «fuera del lanzamiento»: se quitan (no se muestran como agotadas).
+const DROP_VARIANTS = { "bolsas-biodegradables": ["70 unidades"] };
 
 const isTitle = (l) => /disponi|agotad/i.test(l) && !/^(precio|descrip|colou?res|color|talla|verde|amarillo|rojo|para dise|collar talla|correa:)/i.test(l);
 export const BLOCKS = DOC.flatMap((l, i) => (isTitle(l) ? [i] : [])).map((i, k, a) => {
@@ -158,6 +160,7 @@ export function plan(live) {
     sql.push(`update public.products set is_active = false where slug = ${q(slug)};`); report.push(`${slug}: OCULTO (${why})`); seen.add(slug);
   }
   for (const [slug, name] of Object.entries(RENAME)) if (bySlug[slug] && bySlug[slug].name !== name) { sql.push(`update public.products set name = ${q(name)} where slug = ${q(slug)};`); report.push(`${slug}: nombre → «${name}»`); }
+  for (const [slug, labels] of Object.entries(DROP_VARIANTS)) for (const l of labels) if (bySlug[slug]?.product_variants.some((v) => v.size_label === l)) { sql.push(`delete from public.product_variants where product_id = (select id from public.products where slug = ${q(slug)}) and size_label = ${q(l)};`); report.push(`${slug}: se quita «${l}» (fuera del lanzamiento)`); }
   for (const p of live) if (!seen.has(p.slug) && !p.slug.startsWith("comedero-importado-deluxe")) report.push(`? en la tienda pero no en el Word: ${p.slug} (${p.is_active ? "visible" : "oculto"})`);
   return { sql, report };
 }
