@@ -89,7 +89,8 @@
   }
 
   // Fotos propias del sitio (/imagenes/…) existen en WebP 1080 y miniatura 540; las subidas al bucket se usan tal cual.
-  const pic = (url, small) => (/^\/imagenes\/[^?#]+\.(jpe?g|png|webp)$/i.test(url || "") ? url.replace(/\.(jpe?g|png|webp)$/i, small ? "-540.webp" : ".webp") : url);
+  // ?v=: cambia la URL para que los navegadores no reusen un 404 guardado en caché (Vercel cachea /imagenes 30 días, incluso los 404).
+  const pic = (url, small) => (/^\/imagenes\/[^?#]+\.(jpe?g|png|webp)$/i.test(url || "") ? url.replace(/\.(jpe?g|png|webp)$/i, small ? "-540.webp" : ".webp") + "?v=2" : url);
 
   const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
   root.DK = api; // window.DK en el navegador, globalThis.DK en Node (tests y seed)
