@@ -152,8 +152,16 @@ function renderHome() {
   document.title = "Dögker · Productos premium para tu mascota";
   const feat = P.filter((p) => p.featured);
   const hero = BY[t("hero_product_ref")] || feat[0] || P[0];
-  // Carrusel del hero: el producto del hero y luego una foto por categoría (solo cambian las imágenes, el texto queda fijo).
-  const slides = [hero, ...P.filter((p) => p._estado !== "agotado")].filter((p, i, a) => p && a.findIndex((x) => x._col === p._col) === i).slice(0, 8);
+  // Carrusel del hero: una diapositiva por categoría con 3 productos (grande + 2 pequeñas); el texto queda fijo.
+  // Se toma la colección con más productos disponibles de cada categoría; la del producto del hero va primero.
+  const slides = DEPTS.map((d) => {
+    const av = groupsFirst(P.filter((p) => p._dept === d && p._estado !== "agotado"));
+    const byCol = {}; av.forEach((p) => (byCol[p._col] ||= []).push(p));
+    const best = Object.values(byCol).sort((a, b) => b.length - a.length)[0] || [];
+    const pick = (hero?._dept === d && best.includes(hero) ? [hero, ...best.filter((p) => p !== hero)] : best).concat(av.filter((p) => !best.includes(p))).slice(0, 3);
+    return { d, items: pick };
+  }).filter((s) => s.items.length).sort((a, b) => (b.d === hero?._dept) - (a.d === hero?._dept));
+  const heroImg = (p, big, eager) => `<img src="${esc(pic(p.imagen, !big))}" ${big ? `${srcset(p.imagen)} sizes="(min-width:1024px) 30vw, 70vw"` : ""} alt="${esc(p.nombre)}" width="1080" height="1080" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
   const arena = BY[t("arena_product_ref")];
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
   const d = deliveryEstimate(new Date());
@@ -166,8 +174,10 @@ function renderHome() {
       <div class="hero__cta"><a class="btn btn--primary" href="${esc(t("hero_cta_primary_link"))}">${esc(t("hero_cta_primary_text"))}</a><a class="btn btn--secondary" href="${esc(t("hero_cta_secondary_link"))}">${esc(t("hero_cta_secondary_text"))}</a></div>
     </div>
     ${slides.length ? `<figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
-      <div class="hero__art">${slides.map((p, i) => `<a class="hero__slide" href="#/c/${p._dept?.slug || "todo"}?col=${slugify(p._col)}" ${i ? 'tabindex="-1" aria-hidden="true"' : 'aria-current="true"'}><img src="${esc(pic(p.imagen))}" ${srcset(p.imagen)} sizes="(min-width:1024px) 50vw, 100vw" alt="${esc(p._col)}" width="1080" height="1080" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></a>`).join("")}</div>
-      <div class="hero__dots" role="group" aria-label="Elegir categoría">${slides.map((p, i) => `<button data-slide="${i}" aria-label="${esc(p._col)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
+      <div class="hero__art">${slides.map(({ d, items: [m, ...side] }, i) => `<div class="hero__slide" ${i ? 'aria-hidden="true" inert' : 'aria-current="true"'}>
+        <a class="hero__main" href="#/p/${m.id}">${heroImg(m, true, !i)}<span class="hero__tag"><span>${esc(m.nombre)}</span><b>${priceLabel(m)}</b></span></a>
+        ${side.map((p, k) => `<a class="hero__side hero__side--${k}" href="#/p/${p.id}">${heroImg(p, false, false)}</a>`).join("")}</div>`).join("")}</div>
+      <div class="hero__dots" role="group" aria-label="Elegir categoría">${slides.map(({ d }, i) => `<button data-slide="${i}" aria-label="${esc(d.name)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
     </div></section>
 
   <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="#/c/todo">Ver todo${icon("arrow")}</a></div>
@@ -217,7 +227,7 @@ function startHeroSlider() {
   let cur = 0, hover = false;
   const show = (i) => {
     cur = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => { const on = k === cur; s.toggleAttribute("aria-current", on); s.setAttribute("aria-hidden", !on); s.tabIndex = on ? 0 : -1; });
+    slides.forEach((s, k) => { const on = k === cur; s.toggleAttribute("aria-current", on); s.setAttribute("aria-hidden", !on); s.inert = !on; });
     dots.forEach((d, k) => d.setAttribute("aria-pressed", k === cur));
   };
   dots.forEach((d) => (d.onclick = () => show(+d.dataset.slide)));

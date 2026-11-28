@@ -117,14 +117,21 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 .hero h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.98;letter-spacing:-.02em}
 .hero p{font-size:clamp(1rem,1.4vw,1.125rem);color:var(--ink-2);max-width:500px;margin:0}
 .hero__cta{display:flex;gap:12px;flex-wrap:wrap}
-.hero__art{display:block;aspect-ratio:1;border-radius:32px;overflow:hidden;background:var(--card);box-shadow:0 24px 48px -24px rgba(43,29,26,.25)}
-.hero__cap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:14px;font-size:14px;color:var(--ink-2)}
-.hero__cap b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
-
-.hero__art{position:relative}
+.hero .eyebrow{justify-self:start;background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
+/* Composición del hero (una diapositiva por categoría): foto grande con etiqueta y dos fotos pequeñas apiladas a la derecha. */
+.hero__art{position:relative;aspect-ratio:1.05}
 .hero__slide{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease)}
 .hero__slide[aria-current]{opacity:1;z-index:1}
-.hero__art img{width:100%;height:100%;object-fit:cover}
+.hero__main,.hero__side{position:absolute;overflow:hidden;background:var(--card);box-shadow:0 24px 48px -24px rgba(43,29,26,.3)}
+.hero__main{left:0;top:6%;bottom:0;width:70%;border-radius:28px}
+.hero__side{right:0;width:40%;height:47%;border-radius:22px;z-index:1}
+.hero__side--0{top:0}.hero__side--1{bottom:0}
+.hero__main img,.hero__side img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease)}
+.hero__main:hover img,.hero__side:hover img{transform:scale(1.03)}
+.hero__tag{position:absolute;left:16px;bottom:16px;max-width:calc(100% - 32px);display:grid;gap:2px;background:var(--card);border-radius:14px;padding:10px 16px;box-shadow:0 8px 24px -12px rgba(43,29,26,.35);font-size:14px;font-weight:600;color:var(--ink)}
+.hero__tag span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero__tag b{color:var(--red);font-size:16px;font-variant-numeric:tabular-nums}
+@media (max-width:479px){.hero__main{border-radius:20px}.hero__side{border-radius:16px}.hero__tag{left:10px;bottom:10px;max-width:calc(100% - 20px);padding:8px 12px;font-size:12px}.hero__tag b{font-size:14px}}
 .hero__dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
 .hero__dots button{width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .hero__dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s var(--ease),background-color .3s}
