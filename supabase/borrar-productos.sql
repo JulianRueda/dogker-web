@@ -7,6 +7,7 @@ delete from public.products where slug in (
   'juguete-dumbbell-m',
   'juguete-deluxe-garrita-gatuna',
   'juguete-deluxe-garrita-felina-catnip',
-  'bolsas-biodegradables'
+  'bolsas-biodegradables',
+  'collar-para-gatos-pescaditos'
 );
 commit;
