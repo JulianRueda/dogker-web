@@ -154,7 +154,7 @@ export function plan(live) {
       if (ch.length) report.push(`${slug}: ${ch.join(" · ")}`);
     }
   }
-  for (const [slug, why] of Object.entries(DUPLICATES)) if (bySlug[slug]?.is_active || bySlug[slug]) {
+  for (const [slug, why] of Object.entries(DUPLICATES)) if (bySlug[slug]?.is_active) {
     sql.push(`update public.products set is_active = false where slug = ${q(slug)};`); report.push(`${slug}: OCULTO (${why})`); seen.add(slug);
   }
   for (const [slug, name] of Object.entries(RENAME)) if (bySlug[slug] && bySlug[slug].name !== name) { sql.push(`update public.products set name = ${q(name)} where slug = ${q(slug)};`); report.push(`${slug}: nombre → «${name}»`); }
