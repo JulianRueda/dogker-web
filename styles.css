@@ -1,4 +1,9 @@
 /* Dögker — tokens del manual: rojo #E52927, marfil #FAF2C7. Neutros = derivados de UI. */
+/* Fuentes propias (subconjunto latino de Google Fonts, licencia OFL) */
+@font-face{font-family:"Caprasimo";font-weight:400;font-display:swap;src:url(/fonts/caprasimo-400.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(/fonts/poppins-400.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(/fonts/poppins-500.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(/fonts/poppins-600.woff2) format("woff2")}
 :root{
   --red:#E52927; --red-press:#C41F1D; --ivory:#FAF2C7;
   --page:#FFFCF3; --card:#FFFFFF; --ivory-soft:#FDF8E3;
@@ -16,6 +21,7 @@ a{color:inherit}
 button{font:inherit;color:inherit;cursor:pointer}
 h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;letter-spacing:-.01em}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--gut)}
+#main{display:block;min-height:100vh} /* el footer arranca fuera de pantalla: no "salta" cuando llega el contenido (CLS) */
 .muted{color:var(--ink-2)} .small{font-size:13px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 14px;border-radius:8px;z-index:100}

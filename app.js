@@ -1,6 +1,7 @@
 /* Dögker — tienda: catálogo, fichas, Mi pedido y salida a WhatsApp. Datos y textos vienen de Supabase. */
 import "./logic.js";
 import { db as supabase } from "./src/db.js";
+import { fetchCatalog } from "./src/catalog.js";
 import { DEFAULTS } from "./content-defaults.js";
 import { revealAll, tilt, flyToCart, pop, fade } from "./fx.js";
 
@@ -62,33 +63,39 @@ function toProduct(row, catById) {
   };
 }
 
+// Pinta primero con la copia del catálogo incrustada al compilar (#seed, sin esperar a Supabase) y después consulta
+// Supabase: si algo cambió desde la última publicación, vuelve a pintar con los datos al día.
 async function boot() {
   wireChrome(); renderCartCount();
+  let shown = "";
+  const seed = $("#seed");
+  if (seed) try { const data = JSON.parse(seed.textContent); applyCatalog(data); shown = JSON.stringify(data); route(); } catch (e) { console.error(e); }
   try {
     if (!supabase) throw new Error("Falta configurar VITE_SUPABASE_URL / VITE_SUPABASE_ANON_KEY en .env");
-    const [cats, prods, txt] = await Promise.all([
-      supabase.from("categories").select("*"),
-      supabase.from("products").select("*, product_images(image_url, display_order), product_variants(*)").eq("is_active", true).order("display_order"),
-      supabase.from("site_content").select("section_key, content_value"),
-    ]);
-    if (!txt.error) { for (const r of txt.data) if (r.content_value?.trim()) TXT[r.section_key] = r.content_value; paintStatic(); }
-    if (cats.error || prods.error) throw cats.error || prods.error;
-    const catList = cats.data.sort(byOrder); const catById = Object.fromEntries(catList.map((c) => [c.id, c]));
-    DEPTS = catList.filter((c) => !c.parent_id).map((d) => ({ slug: d.slug, name: d.name, image: d.image_url, cols: catList.filter((c) => c.parent_id === d.id).map((c) => c.name) }));
-    P = prods.data.map((r) => toProduct(r, catById));
-    P.forEach((p) => { BY[p.id] = p; (GROUPS[p._col + "|" + p._base] ||= []).push(p); });
+    const fresh = await fetchCatalog(supabase);
+    if (JSON.stringify(fresh) === shown) return; // la copia incrustada sigue al día
+    applyCatalog(fresh); route(Boolean(shown));
+    renderCartCount(); if ($("#drawer").classList.contains("open")) renderDrawer();
   } catch (e) {
     console.error(e);
+    if (shown) return; // sin conexión a Supabase la tienda sigue con la copia incrustada
     main.innerHTML = `<div class="wrap section"><div class="empty"><h2>Ups, no pudimos cargar el catálogo</h2><p class="muted">Algo no cargó bien de nuestro lado. Intenta de nuevo en un momento o escríbenos por WhatsApp y te ayudamos.</p><button class="btn btn--primary" onclick="location.reload()">Reintentar</button></div></div>`;
-    return;
   }
+}
+
+function applyCatalog({ cats, prods, txt }) {
+  TXT = { ...DEFAULTS }; for (const r of txt) if (r.content_value?.trim()) TXT[r.section_key] = r.content_value;
+  paintStatic();
+  const catList = [...cats].sort(byOrder); const catById = Object.fromEntries(catList.map((c) => [c.id, c]));
+  DEPTS = catList.filter((c) => !c.parent_id).map((d) => ({ slug: d.slug, name: d.name, image: d.image_url, cols: catList.filter((c) => c.parent_id === d.id).map((c) => c.name) }));
+  P = prods.map((r) => toProduct(r, catById)); BY = {}; GROUPS = {};
+  P.forEach((p) => { BY[p.id] = p; (GROUPS[p._col + "|" + p._base] ||= []).push(p); });
   $("#mainNav").innerHTML = `<a href="#/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="dd__menu" id="prodMenu"><a href="#/c/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="#/c/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
     <a href="#/contacto">Contáctanos</a>`;
   $("#prodBtn").onclick = (e) => { e.stopPropagation(); const b = $("#prodBtn"); const o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.parentElement.classList.toggle("open", o); };
   $("#footCats").innerHTML = DEPTS.map((d) => `<li><a href="#/c/${d.slug}">${esc(d.name)}</a></li>`).join("");
-  route();
 }
 
 /* ---------- precios ---------- */
@@ -127,7 +134,7 @@ const consultUrl = (p) => `https://wa.me/${DK.WA_NUMBER}?text=${encodeURICompone
 const groupsFirst = (list) => { const seen = new Set(); return list.filter((p) => { const k = p._col + "|" + p._base; if (seen.has(k)) return false; seen.add(k); return true; }); };
 
 /* ---------- router ---------- */
-function route() {
+function route(keepScroll) { // keepScroll: repintado con datos nuevos, sin mover al visitante
   const h = location.hash.slice(1) || "/";
   const [path, qs] = h.split("?"); const params = new URLSearchParams(qs || "");
   const seg = path.split("/").filter(Boolean);
@@ -143,7 +150,7 @@ function route() {
   else renderHome();
   revealAll(main);
   const y = store.get("dogker-scroll", {})[location.hash] || 0;
-  requestAnimationFrame(() => window.scrollTo(0, seg[0] === "p" ? 0 : y));
+  if (!keepScroll) requestAnimationFrame(() => window.scrollTo(0, seg[0] === "p" ? 0 : y));
   document.documentElement.style.setProperty("--hh", $(".header").offsetHeight + "px");
 }
 // Transición suave entre páginas donde el navegador la soporta.
