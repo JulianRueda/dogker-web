@@ -154,7 +154,7 @@ function route(keepScroll) { // keepScroll: repintado con datos nuevos, sin move
   document.documentElement.style.setProperty("--hh", $(".header").offsetHeight + "px");
 }
 // Transición suave entre páginas donde el navegador la soporta.
-addEventListener("hashchange", () => P.length && (document.startViewTransition ? document.startViewTransition(route) : route()));
+addEventListener("hashchange", () => P.length && (document.startViewTransition ? document.startViewTransition(route).ready.catch(() => {}) : route())); // navegar rápido salta la transición anterior: no es error
 let scrollT; addEventListener("scroll", () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const s = store.get("dogker-scroll", {}); s[location.hash] = scrollY; store.set("dogker-scroll", s); }, 150); }, { passive: true });
 
 /* ---------- pages ---------- */
@@ -178,7 +178,7 @@ function renderHome() {
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
   const d = deliveryEstimate(new Date());
   main.innerHTML = `
-  <section class="hero"><div class="wrap hero__in">
+  <section class="hero${homeShown ? " hero--enter" : ""}"><div class="wrap hero__in">
     <div class="reveal" style="display:grid;gap:24px;align-content:center">
       <span class="eyebrow">${esc(t("hero_eyebrow"))}</span>
       <h1>${esc(t("hero_title")).split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ")}</h1>
@@ -217,7 +217,10 @@ function renderHome() {
   startCatSlider();
   startHeroSlider();
   tilt($(".hero__art"));
+  homeShown = true;
 }
+// En la primera carga el hero aparece de una vez (Speed Index); la entrada animada queda para cuando se vuelve al inicio.
+let homeShown = false;
 
 // Todas las categorías (menú + colecciones con productos) en una cinta infinita: la lista va dos veces y se desplaza -50%.
 function catSlider() {

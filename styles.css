@@ -331,7 +331,7 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 @media (min-width:1024px){.pdp__nav{right:16px}.pdp__nav.cats-nav--prev{left:16px}}
 .pdp__count{position:absolute;left:16px;bottom:16px;padding:6px 12px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:600}
 
-.reveal{animation:rise .7s var(--ease) both}
+.hero--enter .reveal{animation:rise .7s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
 
 /* ---------- micro interacciones (JS en fx.js) ---------- */
@@ -341,7 +341,8 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
   .rv.in{opacity:1;transform:none}
 }
 /* título del hero palabra por palabra */
-.hero h1 .w{display:inline-block;animation:rise .9s var(--ease) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+.hero h1 .w{display:inline-block}
+.hero--enter h1 .w{animation:rise .9s var(--ease) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
 /* hero: inclinación con el mouse y paralaje de fotos pequeñas y etiqueta */
 .hero__art{transform:perspective(1400px) rotateX(calc(var(--py,0) * -5deg)) rotateY(calc(var(--px,0) * 7deg));transition:transform .7s var(--ease)}
 .hero__side{transform:translate(calc(var(--px,0) * 18px),calc(var(--py,0) * 18px));transition:transform .7s var(--ease),translate .9s var(--ease)}
