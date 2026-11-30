@@ -272,7 +272,9 @@ function startCatSlider() {
   const half = () => el.scrollWidth / 2;
   // Salto de bucle solo en los bordes reales: cualquier posición intermedia se ve igual porque el contenido va duplicado.
   const wrap = () => { if (el.scrollLeft >= el.scrollWidth - el.clientWidth - 1) el.scrollLeft -= half(); else if (el.scrollLeft <= 0) el.scrollLeft += half(); };
-  let pausedUntil = 0, hover = false, pos = el.scrollLeft = 1;
+  let pausedUntil = 0, hover = false, pos = el.scrollLeft = 1, visible = false;
+  // solo se mueve mientras se ve: fuera de pantalla no genera trabajo de layout (Speed Index, batería)
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(el);
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pause = (ms) => (pausedUntil = performance.now() + ms);
   el.addEventListener("pointerenter", () => (hover = true)); el.addEventListener("pointerleave", () => (hover = false));
@@ -288,7 +290,7 @@ function startCatSlider() {
   const tick = () => {
     if (!el.isConnected) return;
     // pos lleva decimales: el navegador redondea scrollLeft y leerlo de vuelta dejaría la cinta quieta
-    if (!still && !hover && performance.now() > pausedUntil) { pos += 0.4; if (pos >= el.scrollWidth - el.clientWidth - 1) pos -= half(); el.scrollLeft = pos; }
+    if (visible && !still && !hover && performance.now() > pausedUntil) { pos += 0.4; if (pos >= el.scrollWidth - el.clientWidth - 1) pos -= half(); el.scrollLeft = pos; }
     catsRAF = requestAnimationFrame(tick);
   };
   catsRAF = requestAnimationFrame(tick);
