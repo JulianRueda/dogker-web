@@ -202,9 +202,7 @@ function renderHome() {
     <div class="grid">${paseo.map(card).join("")}</div></section>` : ""}
 
   <section class="section wrap" id="como-pedir"><div class="section__head"><h2>${esc(t("steps_title"))}</h2></div>
-    <div class="steps">
-      ${[1, 2, 3].map((n) => `<div class="step"><b>${n}</b><h3>${esc(t(`step${n}_title`))}</h3><p class="muted">${esc(t(`step${n}_text`))}</p></div>`).join("")}
-    </div>
+    ${stepsBlock()}
     ${deliveryBlock(d)}
   </section>`;
   startCatSlider();
@@ -275,17 +273,27 @@ function startCatSlider() {
   catsRAF = requestAnimationFrame(tick);
 }
 
+// Los 3 pasos de "Así de fácil es pedir" (home y página Cómo pedir).
+const stepsBlock = () => `<div class="steps">
+  ${[1, 2, 3].map((n) => `<div class="step"><b>${n}</b><h3>${esc(t(`step${n}_title`))}</h3><p class="muted">${esc(t(`step${n}_text`))}</p></div>`).join("")}
+</div>`;
+
+// Franjas de entrega local; la que aplica en este momento se marca con "Ahora" (domingo: ninguna).
+// "11 a. m." nunca se parte en dos líneas (espacios duros)
+const SLOTS = [["Confirmado hasta las 10 a. m.", "11 a. m. – 1 p. m.", "El mismo día"], ["Entre 10 a. m. y 1 p. m.", "1 p. m. – 4 p. m.", "El mismo día"], ["Desde la 1 p. m.", "11 a. m. – 1 p. m.", "Siguiente día de reparto"]]
+  .map((s) => s.map((x) => x.replace(/(\d+) ([ap])\. m\./g, "$1 $2. m.")));
 function deliveryBlock(d) {
+  const now = d.note ? -1 : d.when === "hoy" ? (d.window.startsWith("11") ? 0 : 1) : 2;
   return `<div class="delivery">
-    <div class="d1"><h3 style="font-size:24px;display:flex;gap:10px;align-items:center">${icon("clock")}Bogotá y Soacha · lunes a sábado</h3>
-      <table><tr><td><b>Confirmado hasta las 10 a. m.</b></td><td>Entre 11 a. m. y 1 p. m. de ese día</td></tr>
-        <tr><td><b>Entre 10 a. m. y 1 p. m.</b></td><td>Entre 1 p. m. y 4 p. m. de ese día</td></tr>
-        <tr><td><b>Desde la 1 p. m.</b></td><td>Entre 11 a. m. y 1 p. m. del siguiente día de reparto</td></tr></table>
-      <p class="small muted">Si confirmamos tu pedido ahora, llegaría <b>${d.when}</b> entre ${d.window}. Los horarios cuentan desde la confirmación por WhatsApp (hora de Bogotá). ${d.note || "Domingos y festivos coordinamos contigo."}</p></div>
-    <div class="d2"><h3 style="font-size:24px;display:flex;gap:10px;align-items:center">${icon("truck")}Envíos nacionales</h3>
-      <p><span class="big">2–3 días</span><br><span class="muted small">calendario a ciudades principales</span></p>
-      <p><span class="big">4–6 días</span><br><span class="muted small">calendario a ciudades aledañas</span></p>
-      <p class="small muted">Sujeto a la coordinación de la entrega.</p></div></div>`;
+    <div class="d1"><div class="dl__head"><span class="dl__ic">${icon("clock")}</span><div><h3>Bogotá y Soacha</h3><span>Lunes a sábado</span></div></div>
+      <div class="slots">${SLOTS.map(([when, win, day], i) => `<div class="slot${i === now ? " slot--now" : ""}">
+        ${i === now ? '<span class="badge">Ahora</span>' : ""}<span class="slot__if">${when}</span><b class="slot__win">${win}</b><span class="slot__day">${day}</span></div>`).join("")}</div>
+      <p class="eta">${icon("check")}<span>Si confirmamos tu pedido ahora, llegaría <b>${d.when}</b> entre ${d.window}</span></p>
+      <p class="small muted" style="margin:0">Los horarios cuentan desde la confirmación por WhatsApp (hora de Bogotá). ${d.note || "Domingos y festivos coordinamos contigo."}</p></div>
+    <div class="d2"><div class="dl__head"><span class="dl__ic">${icon("truck")}</span><div><h3>Envíos nacionales</h3><span>Todo el país</span></div></div>
+      <div class="stat"><b>2–3</b><span><strong>días calendario</strong><br>Ciudades principales</span></div>
+      <div class="stat"><b>4–6</b><span><strong>días calendario</strong><br>Ciudades aledañas</span></div>
+      <p class="small muted" style="margin:auto 0 0">Sujeto a la coordinación de la entrega.</p></div></div>`;
 }
 
 function renderCatalog(slug, params) {
@@ -417,7 +425,7 @@ function renderInfo(page) {
     return;
   }
   const pages = {
-    "como-pedir": ["Cómo pedir", rich("page_como_pedir")],
+    "como-pedir": ["Cómo pedir", stepsBlock() + deliveryBlock(deliveryEstimate(new Date()))],
     entregas: ["Entregas y envíos", deliveryBlock(deliveryEstimate(new Date()))],
     envios: ["Políticas de envío", deliveryBlock(deliveryEstimate(new Date())) + rich("page_envios")],
     terminos: ["Términos y condiciones", rich("page_terminos")],
@@ -431,7 +439,7 @@ function renderInfo(page) {
   main.innerHTML = `<div class="wrap section"><nav class="crumbs" aria-label="Ruta"><a href="#/">Inicio</a>${icon("chev")}<span>${title}</span></nav>
     <h1 style="font-size:clamp(2.4rem,5vw,4rem);margin-bottom:24px">${title}</h1>
     ${legal ? `<div class="scroller" style="margin-bottom:28px">${LEGAL_PAGES.map(([s, n]) => `<a class="chip" href="#/info/${s}" aria-current="${s === page}">${n}</a>`).join("")}</div>` : ""}
-    <div class="legal">${html}</div></div>`;
+    <div class="${legal ? "legal" : ""}">${html}</div></div>`; // Cómo pedir y Entregas usan el ancho completo, como en el home
 }
 
 function renderContact() {
