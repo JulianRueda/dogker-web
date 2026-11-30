@@ -249,11 +249,22 @@ function startHeroSlider() {
   fig.addEventListener("pointerenter", () => (hover = true)); fig.addEventListener("pointerleave", () => (hover = false));
   fig.addEventListener("focusin", () => (hover = true)); fig.addEventListener("focusout", () => (hover = false));
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; // sin cambio automático, solo con los puntos
-  heroTimer = setInterval(() => {
-    if (!fig.isConnected) return clearInterval(heroTimer);
-    if (!hover && !document.hidden) show(cur + 1);
-  }, 4000);
+  const start = () => {
+    clearInterval(heroTimer);
+    heroTimer = setInterval(() => {
+      if (!fig.isConnected) return clearInterval(heroTimer);
+      if (!hover && !document.hidden) show(cur + 1);
+    }, 4000);
+  };
+  heroStart = start;
+  if (heroStarted) start();
 }
+// El carrusel no cambia solo hasta que el visitante interactúa (o pasan 10 s): la pantalla inicial queda quieta mientras carga (Speed Index).
+let heroStarted = false, heroStart = null;
+const HERO_EVENTS = ["pointermove", "pointerdown", "scroll", "keydown", "touchstart"];
+function heroGo() { if (heroStarted) return; heroStarted = true; HERO_EVENTS.forEach((e) => removeEventListener(e, heroGo)); heroStart?.(); }
+HERO_EVENTS.forEach((e) => addEventListener(e, heroGo, { passive: true }));
+setTimeout(heroGo, 10000);
 
 // Cinta con scroll real (así cargan las fotos diferidas y se puede deslizar con el dedo). Bucle: al pasar la mitad, vuelve -mitad.
 let catsRAF = 0;
