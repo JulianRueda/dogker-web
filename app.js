@@ -2,6 +2,7 @@
 import "./logic.js";
 import { db as supabase } from "./src/db.js";
 import { DEFAULTS } from "./content-defaults.js";
+import { revealAll, tilt, flyToCart, pop, fade } from "./fx.js";
 
 const DK = window.DK;
 const { pic, slugify, cop, splitName, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage } = DK;
@@ -140,11 +141,13 @@ function route() {
   else if (seg[0] === "info") renderInfo(seg[1]);
   else if (seg[0] === "contacto") renderContact();
   else renderHome();
+  revealAll(main);
   const y = store.get("dogker-scroll", {})[location.hash] || 0;
   requestAnimationFrame(() => window.scrollTo(0, seg[0] === "p" ? 0 : y));
   document.documentElement.style.setProperty("--hh", $(".header").offsetHeight + "px");
 }
-addEventListener("hashchange", () => P.length && route());
+// Transición suave entre páginas donde el navegador la soporta.
+addEventListener("hashchange", () => P.length && (document.startViewTransition ? document.startViewTransition(route) : route()));
 let scrollT; addEventListener("scroll", () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const s = store.get("dogker-scroll", {}); s[location.hash] = scrollY; store.set("dogker-scroll", s); }, 150); }, { passive: true });
 
 /* ---------- pages ---------- */
@@ -169,7 +172,7 @@ function renderHome() {
   <section class="hero"><div class="wrap hero__in">
     <div class="reveal" style="display:grid;gap:24px;align-content:center">
       <span class="eyebrow">${esc(t("hero_eyebrow"))}</span>
-      <h1>${esc(t("hero_title"))}</h1>
+      <h1>${esc(t("hero_title")).split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ")}</h1>
       <p>${esc(t("hero_subtitle"))}</p>
       <div class="hero__cta"><a class="btn btn--primary" href="${esc(t("hero_cta_primary_link"))}">${esc(t("hero_cta_primary_text"))}</a><a class="btn btn--secondary" href="${esc(t("hero_cta_secondary_link"))}">${esc(t("hero_cta_secondary_text"))}</a></div>
     </div>
@@ -206,6 +209,7 @@ function renderHome() {
   </section>`;
   startCatSlider();
   startHeroSlider();
+  tilt($(".hero__art"));
 }
 
 // Todas las categorías (menú + colecciones con productos) en una cinta infinita: la lista va dos veces y se desplaza -50%.
@@ -376,7 +380,7 @@ function renderProduct(p) {
   const n = p.imagenes.length;
   const show = (i) => {
     if (n < 2) return;
-    img = (i + n) % n; const m = $("#mainImg"); m.removeAttribute("srcset"); m.src = pic(p.imagenes[img]);
+    img = (i + n) % n; const m = $("#mainImg"); m.removeAttribute("srcset"); m.src = pic(p.imagenes[img]); fade(m);
     main.querySelectorAll("[data-img]").forEach((x) => x.setAttribute("aria-pressed", +x.dataset.img === img));
     main.querySelector(`[data-img="${img}"]`)?.scrollIntoView({ block: "nearest", inline: "nearest" });
     $("#imgCount").textContent = `${img + 1} / ${n}`;
@@ -387,7 +391,7 @@ function renderProduct(p) {
   document.querySelectorAll("[data-zstep]").forEach((b) => { b.hidden = n < 2; b.onclick = () => show(img + +b.dataset.zstep); });
   galleryStep = (d) => show(img + d);
   swipe($(".pdp__main"));
-  if ($("#qPlus")) { $("#qPlus").onclick = () => { qty = Math.min(99, qty + 1); $("#qty").textContent = qty; paint(); }; $("#qMinus").onclick = () => { qty = Math.max(1, qty - 1); $("#qty").textContent = qty; paint(); }; $("#addBtn").onclick = () => addToCart(p, size, qty); }
+  if ($("#qPlus")) { $("#qPlus").onclick = () => { qty = Math.min(99, qty + 1); $("#qty").textContent = qty; pop($("#qty")); paint(); }; $("#qMinus").onclick = () => { qty = Math.max(1, qty - 1); $("#qty").textContent = qty; pop($("#qty")); paint(); }; $("#addBtn").onclick = () => addToCart(p, size, qty, $("#mainImg")); }
   $("#zoomBtn").onclick = () => { $("#zoomImg").src = pic(p.imagenes[img] || p.imagen); $("#zoomImg").alt = p.nombre; $("#zoom").showModal(); };
 }
 
@@ -463,11 +467,11 @@ function renderContact() {
 
 /* ---------- Mi pedido ---------- */
 const keyOf = (id, size) => [id, size || ""].join("|");
-function addToCart(p, size, qty) {
+function addToCart(p, size, qty, fromImg) {
   const k = keyOf(p.id, size); const ex = cart.find((l) => l.key === k);
   const price = priceFor(p, size);
   if (ex) ex.qty = Math.min(99, ex.qty + qty); else cart.push({ key: k, id: p.id, size: size || null, qty, price });
-  saveCart(); showToast(p, qty);
+  saveCart(); showToast(p, qty); flyToCart(fromImg, $("#cartBtn"), $("#cartCount"));
 }
 function saveCart() { store.set("dogker-pedido", cart); renderCartCount(); if ($("#drawer").classList.contains("open")) renderDrawer(); }
 function renderCartCount() { $("#cartCount").textContent = cart.reduce((s, l) => s + l.qty, 0); }
@@ -478,7 +482,7 @@ function showToast(p, qty) {
   el.classList.add("show"); $("#toastOpen").onclick = openDrawer;
   clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 4000);
 }
-function openDrawer() { renderDrawer(); $("#backdrop").hidden = false; const d = $("#drawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("#closeDrawer").focus(); $("#toast").classList.remove("show"); }
+function openDrawer() { renderDrawer(); const body = $("#drawerBody"); body.classList.add("enter"); setTimeout(() => body.classList.remove("enter"), 900); $("#backdrop").hidden = false; const d = $("#drawer"); d.classList.add("open"); d.setAttribute("aria-hidden", "false"); $("#closeDrawer").focus(); $("#toast").classList.remove("show"); }
 function closeDrawer() { $("#backdrop").hidden = true; const d = $("#drawer"); d.classList.remove("open"); d.setAttribute("aria-hidden", "true"); $("#cartBtn").focus(); }
 
 // Una línea está agotada si el producto o la talla elegida ya no están disponibles.
@@ -490,7 +494,7 @@ function renderDrawer() {
   $("#drawerCount").textContent = `${valid.reduce((s, l) => s + l.qty, 0)} u.`;
   if (!rows.length) { $("#drawerBody").innerHTML = `<div class="empty" style="margin-top:24px"><h3>Tu pedido está vacío</h3><p class="muted">Agrega productos y continúa por WhatsApp cuando estés listo.</p><button class="btn btn--primary" onclick="location.hash='#/c/todo';document.getElementById('closeDrawer').click()">Ver productos</button></div>`; $("#drawerFoot").innerHTML = ""; return; }
   $("#drawerBody").innerHTML = (issues.length ? `<div class="alert">${icon("alert")}<div><b>Actualizamos tu pedido</b><br>${issues.map((l) => l.gone ? `${esc(l.p?.nombre || l.id)}${l.size ? " (" + esc(l.size) + ")" : ""} ya no está disponible en la tienda.` : l.agot ? `${esc(l.p.nombre)} está agotado temporalmente y no se incluirá.` : `${esc(l.p.nombre)}: el precio cambió de ${cop(l.price) || "—"} a ${cop(l.now) || "por confirmar"}.`).join("<br>")}<br><button class="chip" id="ackBtn" style="margin-top:8px">Revisé los cambios</button></div></div>` : "")
-    + rows.map((l, i) => `<div class="line ${l.gone || l.agot ? "na" : ""}">
+    + rows.map((l, i) => `<div class="line ${l.gone || l.agot ? "na" : ""}" style="--i:${i}">
       <img src="${esc(pic(l.p?.imagen || "", 1))}" alt="" loading="lazy">
       <div><div class="line__top"><span>${esc(l.p?.nombre || l.id)}</span><button class="icon-btn" style="width:36px;height:36px" data-del="${i}" aria-label="Quitar ${esc(l.p?.nombre || "")}">${icon("trash")}</button></div>
         <div class="line__var">${[l.size && `${esc(l.p?.vLabel || "Talla")}: ${esc(l.size)}`, "Ref. " + esc(l.id)].filter(Boolean).join(" · ")}</div>
@@ -533,7 +537,7 @@ function wireChrome() {
   addEventListener("keydown", (e) => { if ((e.key === "ArrowLeft" || e.key === "ArrowRight") && $("#mainImg") && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) galleryStep?.(e.key === "ArrowRight" ? 1 : -1); });
   document.addEventListener("click", (e) => {
     const a = e.target.closest("[data-add]");
-    if (a) { e.preventDefault(); const p = BY[a.dataset.add]; if (a.dataset.pick) location.hash = "#/p/" + p.id; else addToCart(p, p.variants[0]?.size || "", 1); return; }
+    if (a) { e.preventDefault(); const p = BY[a.dataset.add]; if (a.dataset.pick) location.hash = "#/p/" + p.id; else addToCart(p, p.variants[0]?.size || "", 1, a.closest(".card")?.querySelector(".card__media img")); return; }
     const s = e.target.closest("[data-share]");
     if (s) { const url = s.dataset.share; (navigator.share ? navigator.share({ title: document.title, url }) : navigator.clipboard?.writeText(url))?.catch?.(() => {}); }
   });

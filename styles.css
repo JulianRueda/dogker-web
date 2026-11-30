@@ -4,7 +4,7 @@
   --page:#FFFCF3; --card:#FFFFFF; --ivory-soft:#FDF8E3;
   --ink:#2B1D1A; --ink-2:#6B5B56; --ink-3:#9A8B86; --line:#EEE5CF;
   --ok:#2F7A4B; --warn:#8A6D1F;
-  --ease:cubic-bezier(.16,1,.3,1);
+  --ease:cubic-bezier(.16,1,.3,1); --spring:cubic-bezier(.34,1.56,.64,1);
   --r:20px; --gut:16px;
   --display:"Caprasimo", Georgia, serif; --sans:"Poppins", system-ui, sans-serif;
 }
@@ -287,7 +287,7 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 .dest .chip{min-height:38px;padding:0 14px;font-size:13px}
 
 /* toast + zoom */
-.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--ink);color:#fff;border-radius:18px;padding:12px 18px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:0 16px 40px rgba(43,29,26,.25);transition:transform .45s var(--ease),visibility .45s;max-width:calc(100% - 32px)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:var(--ink);color:#fff;border-radius:18px;padding:12px 18px;display:flex;gap:14px;align-items:center;z-index:60;box-shadow:0 16px 40px rgba(43,29,26,.25);transition:transform .55s var(--spring),visibility .55s;max-width:calc(100% - 32px)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast img{width:48px;height:48px;border-radius:10px;object-fit:cover}
 .toast button{background:none;border:0;color:var(--ivory);font-weight:600}
@@ -303,6 +303,81 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 
 .reveal{animation:rise .7s var(--ease) both}
 @keyframes rise{from{opacity:0;transform:translateY(24px)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- micro interacciones (JS en fx.js) ---------- */
+/* aparición al hacer scroll, escalonada por --d */
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease) var(--d,0ms),transform .8s var(--ease) var(--d,0ms)}
+  .rv.in{opacity:1;transform:none}
+}
+/* título del hero palabra por palabra */
+.hero h1 .w{display:inline-block;animation:rise .9s var(--ease) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
+/* hero: inclinación con el mouse y paralaje de fotos pequeñas y etiqueta */
+.hero__art{transform:perspective(1400px) rotateX(calc(var(--py,0) * -5deg)) rotateY(calc(var(--px,0) * 7deg));transition:transform .7s var(--ease)}
+.hero__side{transform:translate(calc(var(--px,0) * 18px),calc(var(--py,0) * 18px));transition:transform .7s var(--ease),translate .9s var(--ease)}
+.hero__tag{transform:translate(calc(var(--px,0) * -12px),calc(var(--py,0) * -10px));transition:transform .7s var(--ease),translate .7s var(--ease) .25s,opacity .5s var(--ease) .25s}
+.hero__slide:not([aria-current]) .hero__side{translate:0 16px}
+.hero__slide:not([aria-current]) .hero__tag{opacity:0;translate:0 12px;transition-delay:0s}
+.hero__slide .hero__main img{transition:transform 1.2s var(--ease)}
+.hero__slide:not([aria-current]) .hero__main img{transform:scale(1.06)}
+/* header, menú y botones */
+.header{transition:box-shadow .3s var(--ease)}
+.header.scrolled{box-shadow:0 12px 30px -22px rgba(43,29,26,.45)}
+.topbar .ic{animation:drive 2.4s ease-in-out infinite}
+@keyframes drive{50%{transform:translateX(3px)}}
+.btn,.cart-btn{transition:transform .15s var(--ease),background-color .2s var(--ease),translate .35s var(--ease)}
+.btn .ic,.more .ic{transition:transform .3s var(--spring)}
+.icon-btn,.chip,.stepper button,.cats-nav{transition:transform .15s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease)}
+.icon-btn:active,.chip:active,.stepper button:active,.cats-nav:active,.cart-btn:active{transform:scale(.93)}
+.cart-btn.pop{animation:nudge .5s var(--spring)}
+.pop{animation:pop .45s var(--spring)}
+@keyframes pop{40%{transform:scale(1.4)}}
+@keyframes nudge{30%{transform:rotate(-6deg) scale(1.06)}60%{transform:rotate(4deg)}}
+.card__media img{transition:transform .7s var(--ease)}
+.cats img{transition:transform .6s var(--ease)}
+.cats .disc{transition:border-color .2s var(--ease),transform .4s var(--spring)}
+.add .ic{transition:transform .3s var(--spring)}
+.arena__img img{transition:transform .9s var(--ease)}
+.step{transition:transform .4s var(--ease),box-shadow .4s var(--ease)}
+.step b{display:inline-block;transition:transform .4s var(--spring)}
+.social a{transition:background-color .15s var(--ease),color .15s var(--ease),transform .3s var(--spring)}
+/* hovers solo con mouse (no se quedan pegados en táctil) */
+@media (hover:hover) and (pointer:fine){
+  .btn:hover .ic{transform:translateX(3px)}
+  .chip:not([disabled]):not([aria-current="true"]):not([aria-pressed="true"]):hover{border-color:var(--ink-3)}
+  .card:hover .card__media img{transform:scale(1.44)}
+  .card:hover .card__name{color:var(--red-press)}
+  .add:hover .ic{transform:rotate(90deg)}
+  .add[data-pick]:hover .ic{transform:translateX(3px)}
+  .cats a:hover .disc{transform:translateY(-5px)}
+  .cats a:hover img{transform:scale(1.55)}
+  .arena__img:hover img{transform:scale(1.32)}
+  .step:hover{transform:translateY(-6px);box-shadow:0 24px 40px -28px rgba(43,29,26,.4)}
+  .step:hover b{transform:rotate(-10deg) scale(1.1)}
+  .social a:hover{transform:translateY(-3px) rotate(-8deg)}
+  .footer ul a{background:linear-gradient(currentColor,currentColor) 0 100%/0 1.5px no-repeat;transition:background-size .3s var(--ease)}
+  .footer ul a:hover{background-size:100% 1.5px}
+}
+/* menú escritorio: subrayado que entra desde la izquierda */
+@media (min-width:1024px){
+  .nav>a,.dd__btn{background:linear-gradient(var(--red),var(--red)) 0 100%/0 2px no-repeat;transition:background-size .35s var(--ease),color .2s}
+  .nav>a:hover,.dd__btn:hover,.nav>a[aria-current="page"],.dd__btn.on{background-size:100% 2px}
+  .dd.open .dd__menu{animation:drop .3s var(--ease)}
+  .dd__menu a{transition:background-color .2s,color .2s,padding-left .25s var(--ease)}
+  .dd__menu a:hover{padding-left:18px}
+}
+@keyframes drop{from{opacity:0;transform:translateY(-6px) scale(.98)}}
+/* Mi pedido: las líneas entran escalonadas al abrir */
+.drawer__body.enter .line{animation:rise .5s var(--ease) both;animation-delay:calc(var(--i,0) * 60ms + 120ms)}
+/* foto que vuela al pedido */
+.fly{position:fixed;z-index:70;overflow:hidden;background:var(--card);pointer-events:none;box-shadow:0 16px 30px -12px rgba(43,29,26,.4)}
+.fly img{width:100%;height:100%;object-fit:cover}
+/* cambio de página */
+::view-transition-old(root){animation:.2s ease both vt-out}
+::view-transition-new(root){animation:.45s var(--ease) both vt-in}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(12px)}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* catálogo en escritorio: buscador y orden arriba, todos los filtros visibles debajo */
 @media (min-width:1024px){.toolbar{position:static}.toolbar .search{flex:0 1 360px;min-width:180px;margin-right:auto}.toolbar .scroller{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible}}
