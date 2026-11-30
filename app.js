@@ -1,7 +1,7 @@
 /* Dögker — tienda: catálogo, fichas, Mi pedido y salida a WhatsApp. Datos y textos vienen de Supabase. */
 import "./logic.js";
 import { db as supabase } from "./src/db.js";
-import { fetchCatalog } from "./src/catalog.js";
+import { fetchCatalog, HERO_SLIDES } from "./src/catalog.js";
 import { DEFAULTS } from "./content-defaults.js";
 import { revealAll, tilt, flyToCart, pop, fade } from "./fx.js";
 
@@ -158,8 +158,6 @@ addEventListener("hashchange", () => P.length && (document.startViewTransition ?
 let scrollT; addEventListener("scroll", () => { clearTimeout(scrollT); scrollT = setTimeout(() => { const s = store.get("dogker-scroll", {}); s[location.hash] = scrollY; store.set("dogker-scroll", s); }, 150); }, { passive: true });
 
 /* ---------- pages ---------- */
-// Diapositivas del hero: [etiqueta, colección] en este orden.
-const HERO_SLIDES = [["Producto novedoso", "Peluches Dispensador"], ["Producto insignia", "Arena"], ["Peluches alargados", "Peluches Alargados"]];
 function renderHome() {
   document.title = "Dögker · Productos premium para tu mascota";
   const feat = P.filter((p) => p.featured);
