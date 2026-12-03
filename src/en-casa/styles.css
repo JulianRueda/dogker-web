@@ -76,3 +76,41 @@ section[id]{scroll-margin-top:var(--hh,90px)}
 .how-steps h3{font:400 22px/1.05 var(--heading);margin:12px 0 8px}
 .how-steps p{font-size:16px;line-height:1.5}
 @media(min-width:900px){.how-steps{grid-template-columns:repeat(3,1fr);gap:24px}}
+
+/* Alineación con el home: mismo ancho, escala de títulos, botones, tarjetas y fondos (ver /styles.css) */
+:host{--paper:#fffcf3;--cream:#faf2c7;--red:#e52927;--red-dark:#c41f1d;--ink:#2b1d1a;--muted:#6b5b56;--line:#eee5cf;--white:#fff;line-height:1.5}
+.wrap{width:auto;max-width:1440px;margin-inline:auto;padding-inline:var(--gut,16px)}
+.section{padding-block:56px}
+h1,h2{line-height:1.05;letter-spacing:-.01em}
+.section-head h2,.faq-section h2,.closing h2{font-size:clamp(1.9rem,3.4vw,3rem)}
+.overline{font-size:14px;color:var(--red-dark);margin-bottom:8px}
+.section-head{margin-bottom:24px}
+.button{font-weight:600;border-width:1.5px}
+.secondary:hover{background:transparent}
+.cream{color:var(--red)}
+
+.hero{background:var(--cream);box-shadow:0 0 0 100vmax var(--cream);clip-path:inset(0 -100vmax);padding-block:40px}
+.hero h1{font-size:clamp(2.6rem,6vw,5.2rem);line-height:.98;letter-spacing:-.02em}
+.service-name{justify-self:start;display:inline-block;background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600}
+.hero-image>img{border-radius:28px;box-shadow:0 24px 48px -24px #2b1d1a4d}
+.photo-note{background:var(--white);border-radius:14px;box-shadow:0 8px 24px -12px #2b1d1a59}
+.hero-image figcaption:empty{display:none}
+
+.service-card,.quote,.block,.how-steps li{border-radius:24px}
+.service-card.featured{border-color:var(--cream)}
+.service-card h3,.quote h3{line-height:1.1}
+.chip{border-width:1.5px;border-radius:12px;background:var(--white);font-weight:600;min-height:44px}
+input,select{border-width:1.5px;border-radius:12px}
+input:focus,select:focus{border-color:var(--ink)}
+.add-block,.peludito-option{border-radius:18px}
+
+.how-section{background:var(--red)}
+.how-section h2,.how-section .overline{color:var(--cream)}
+.how-section .section-head>p{color:#fff}
+.steps article{background:var(--white);border:0;border-radius:24px;padding:28px}
+.steps h3{font:400 22px/1.1 var(--heading)}
+.team-section{background:transparent}
+.team-person{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:28px}
+
+@media(min-width:1024px){.section{padding-block:96px}.hero{padding-block:72px}}
+@media(max-width:700px){.team-person{grid-template-columns:1fr;padding:22px}}

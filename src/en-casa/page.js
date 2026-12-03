@@ -1,4 +1,4 @@
-// Portado de la propuesta "DogKer en Casa": mismo comportamiento, dentro de un shadow root para no mezclar estilos con la tienda.
+// Portado de la propuesta "Dogker en Casa": mismo comportamiento, dentro de un shadow root para no mezclar estilos con la tienda.
 import "./plan.js";
 import html from "./page.html?raw";
 import css from "./styles.css?inline";
@@ -110,7 +110,7 @@ function planner(root) {
     }
     const city = $('city').value === 'bogota' ? 'Bogotá' : 'Bucaramanga';
     const pet = $('pets').selectedOptions[0].textContent;
-    const lines = ['DogKer en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a mi peludito.', '', '📍 Ciudad: ' + city, '🏡 Sector: ' + $('neighborhood').value.trim(), '🐾 Peluditos: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
+    const lines = ['Dogker en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a mi peludito.', '', '📍 Ciudad: ' + city, '🏡 Sector: ' + $('neighborhood').value.trim(), '🐾 Peluditos: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
     latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : line.service.id.startsWith('hours') ? '☀️' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + ' servicio(s) × ' + money(line.rate) + ' = ' + money(line.subtotal)); });
     lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Sujeto a cobertura, disponibilidad y valor final; fechas especiales y cuidados adicionales por confirmar.', '', '📲 Avisos, fotos y reportes en tiempo real, con videollamada a petición.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
     const message = lines.join('\n');
