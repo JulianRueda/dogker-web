@@ -10,6 +10,8 @@ assert.deepStrictEqual(DK.parseSizes("Tallas: XS, S, L y XL Precios: XS: $48.200
 assert.deepStrictEqual(DK.parsePresentations("Presentaciones: Manzana 🍎 Durazno 🍑 Contenido: 2,4 kg"), ["Manzana", "Durazno"]);
 assert.strictEqual(DK.cop(57800), "$ 57.800");
 assert.deepStrictEqual(DK.splitName("Arnés Honey - Rojo"), { base: "Arnés Honey", variant: "Rojo" });
+const sized = DK.mergeSizes(["Pelota grande Track", "Pelota mediana Track", "Lazo con pelota mediana", "Juguete Bowling M", "Juguete Bowling L"].map((_base) => ({ _col: "x", _base })));
+assert.deepStrictEqual(sized.map((p) => [p._base, p._size || null]), [["Pelota Track", "grande"], ["Pelota Track", "mediana"], ["Lazo con pelota mediana", null], ["Juguete Bowling", "M"], ["Juguete Bowling", "L"]]);
 assert.deepStrictEqual(DK.splitName("Collar Kronox Azul"), { base: "Collar Kronox", variant: "Azul" });
 assert.deepStrictEqual(DK.splitName("Lazo doble nudo Rosado-Azul"), { base: "Lazo doble nudo", variant: "Rosado-Azul" });
 assert.deepStrictEqual(DK.splitName("Collar para gatos Corazoncitos Azules"), { base: "Collar para gatos Corazoncitos Azules", variant: null });

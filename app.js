@@ -6,7 +6,7 @@ import { DEFAULTS } from "./content-defaults.js";
 import { revealAll, tilt, flyToCart, pop, fade } from "./fx.js";
 
 const DK = window.DK;
-const { pic, slugify, cop, splitName, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage } = DK;
+const { pic, slugify, cop, splitName, mergeSizes, sizeRank, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage } = DK;
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => (s ?? "").toString().replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -88,7 +88,7 @@ function applyCatalog({ cats, prods, txt }) {
   paintStatic();
   const catList = [...cats].sort(byOrder); const catById = Object.fromEntries(catList.map((c) => [c.id, c]));
   DEPTS = catList.filter((c) => !c.parent_id).map((d) => ({ slug: d.slug, name: d.name, image: d.image_url, cols: catList.filter((c) => c.parent_id === d.id).map((c) => c.name) }));
-  P = prods.map((r) => toProduct(r, catById)); BY = {}; GROUPS = {};
+  P = mergeSizes(prods.map((r) => toProduct(r, catById))); BY = {}; GROUPS = {};
   P.forEach((p) => { BY[p.id] = p; (GROUPS[groupKey(p)] ||= []).push(p); });
   $("#mainNav").innerHTML = `<a href="#/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
@@ -118,7 +118,7 @@ const groupOf = (p) => GROUPS[groupKey(p)] || [p];
 function card(p) {
   const g = groupOf(p); const agot = p._estado === "agotado";
   const opts = g.length > 1
-    ? `<span class="swatches">${g.slice(0, 5).map((x) => `<i style="background:${swatchOf(x._variant) || "#ddd"}"></i>`).join("")}</span> ${g.length} opciones`
+    ? `<span class="swatches">${[...new Set(g.map((x) => x._variant).filter(Boolean))].slice(0, 5).map((v) => `<i style="background:${swatchOf(v) || "#ddd"}"></i>`).join("")}</span> ${g.length} opciones`
     : esc(p.dim || (p.variants.length > 1 ? `Varias opciones de ${p.vLabel.toLowerCase()}` : "Talla única"));
   const quick = p.variants.length > 1 || g.length > 1;
   return `<article class="card">
@@ -127,7 +127,7 @@ function card(p) {
     <div><div class="card__cat">${esc(p._col)}</div>
       <a class="card__name" href="#/p/${p.id}">${esc(g.length > 1 ? p._base : p.nombre)}</a>
       <div class="card__meta">${opts}</div></div>
-    <div class="card__row"><span class="price">${priceLabel(p)}</span>
+    <div class="card__row"><span class="price">${priceLabel({ variants: g.flatMap((x) => x.variants) })}</span>
       ${agot ? `<a class="chip" style="position:relative;z-index:1" href="${consultUrl(p)}" target="_blank" rel="noopener">${icon("wa")}Pregúntanos</a>`
         : `<button class="add" data-add="${p.id}" ${quick ? 'data-pick="1"' : ""} aria-label="${quick ? "Elegir opciones de" : "Agregar a Mi pedido"} ${esc(p.nombre)}">${icon(quick ? "arrow" : "plus")}</button>`}</div>
   </article>`;
@@ -369,6 +369,10 @@ function swipe(el) {
 function renderProduct(p) {
   const g = groupOf(p); const agot = p._estado === "agotado";
   let size = (p.variants.find((v) => v.inStock) || p.variants[0])?.size ?? ""; let qty = 1;
+  const sizes = [...new Set(g.map((x) => x._size).filter(Boolean))].sort((a, b) => sizeRank(a) - sizeRank(b));
+  const colors = p._size ? g.filter((x) => x._size === p._size) : g;
+  // al cambiar de talla se conserva el color si existe; si no, el primero disponible
+  const ofSize = (s) => { const list = g.filter((x) => x._size === s); return list.find((x) => x._variant === p._variant) || list.find((x) => x._estado !== "agotado") || list[0]; };
   document.title = `${p.nombre} · Dögker`;
   const d = deliveryEstimate(new Date());
   main.innerHTML = `
@@ -386,7 +390,8 @@ function renderProduct(p) {
       <div class="pdp__price" id="price"></div>
       <p class="small muted" style="margin:4px 0 0">Ref. ${esc(p.id)}${p.dim ? " · " + esc(p.dim) : ""}</p>
       <p class="desc" style="margin-top:18px">${esc(cleanDesc(p.descripcion))}</p>
-      ${g.length > 1 ? `<div class="opt"><div class="opt__label">${g.every((x) => !x._variant || x._variant.split("-").every(swatchOf)) ? "Color" : "Diseño"}: <b>${esc(p._variant || "Original")}</b></div><div class="opt__choices">${g.map((x) => `<a class="chip" href="#/p/${x.id}" aria-current="${x.id === p.id}">${swatchOf(x._variant) ? `<i style="width:14px;height:14px;border-radius:99px;background:${swatchOf(x._variant)}"></i>` : ""}${esc(x._variant || "Original")}</a>`).join("")}</div></div>` : ""}
+      ${sizes.length > 1 ? `<div class="opt"><div class="opt__label">Talla: <b>${esc(p._size)}</b></div><div class="opt__choices">${sizes.map((s) => { const x = ofSize(s); const price = priceFor(x, ""); return `<a class="chip" href="#/p/${x.id}" aria-current="${s === p._size}">${esc(s)}${price != null ? " · " + cop(price) : ""}</a>`; }).join("")}</div></div>` : ""}
+      ${colors.length > 1 ? `<div class="opt"><div class="opt__label">${colors.every((x) => !x._variant || x._variant.split("-").every(swatchOf)) ? "Color" : "Diseño"}: <b>${esc(p._variant || "Original")}</b></div><div class="opt__choices">${colors.map((x) => `<a class="chip" href="#/p/${x.id}" aria-current="${x.id === p.id}">${swatchOf(x._variant) ? `<i style="width:14px;height:14px;border-radius:99px;background:${swatchOf(x._variant)}"></i>` : ""}${esc(x._variant || "Original")}</a>`).join("")}</div></div>` : ""}
       ${showSizes(p) ? `<div class="opt"><div class="opt__label">${esc(p.vLabel)}: <b id="sizeLbl">${esc(size)}</b></div><div class="opt__choices">${p.variants.map((s) => `<button class="chip" data-size="${esc(s.size)}" aria-pressed="${s.size === size}" ${s.inStock ? "" : 'disabled title="Agotado"'}>${esc(s.size)}${s.inStock ? (s.price != null ? " · " + cop(s.price) : "") : " · Agotada"}</button>`).join("")}</div></div>` : ""}
       ${agot ? `<a class="btn btn--primary btn--block" href="${consultUrl(p)}" target="_blank" rel="noopener">${icon("wa")}Pregúntanos cuándo llega</a>`
         : `<div class="buy"><div class="stepper" aria-label="Cantidad"><button id="qMinus" aria-label="Quitar uno">${icon("minus")}</button><span id="qty" aria-live="polite">1</span><button id="qPlus" aria-label="Agregar uno">${icon("plus")}</button></div>

@@ -41,6 +41,28 @@
     return m ? { base: m[1], variant: m[2] } : { base: name.trim(), variant: null };
   }
 
+  // "Juguete Bowling M" o "Pelota grande Track" -> base sin la talla + talla (letras solo en mayúscula)
+  const SIZES = ["XS", "S", "M", "L", "XL", "mediana", "grande", "gigante"]; // en orden de menor a mayor
+  const SIZE_WORD = /(^|\s)(XS|S|M|L|XL|[Mm]ediana|[Gg]rande|[Gg]igante)(?=\s|$)/;
+  function splitSize(base) {
+    const m = SIZE_WORD.exec(base);
+    if (!m) return { family: base, size: null };
+    const size = m[2].length > 2 ? m[2].toLowerCase() : m[2];
+    return { family: (base.slice(0, m.index) + base.slice(m.index + m[0].length)).trim(), size };
+  }
+  // Une en una sola familia los productos que existen en 2 o más tallas; el resto queda igual
+  function mergeSizes(products) {
+    const key = (p, f) => p._col + "|" + f.toLowerCase();
+    const found = {};
+    for (const p of products) { const { family, size } = splitSize(p._base); if (size) (found[key(p, family)] ||= new Set()).add(size); }
+    for (const p of products) {
+      const { family, size } = splitSize(p._base);
+      if (size && found[key(p, family)].size > 1) { p._base = family; p._size = size; }
+    }
+    return products;
+  }
+  const sizeRank = (s) => SIZES.indexOf(s);
+
   // "Tallas: XS, S, L y XL Precios: XS: $48.200 S: $57.800" -> [{size:'XS',price:48200},...]
   function parseSizes(desc) {
     const m = /Precios?:\s*([\s\S]*)$/.exec(desc || "");
@@ -96,6 +118,6 @@
   // ?v=: cambia la URL para que los navegadores no reusen un 404 guardado en caché (Vercel cachea /imagenes 30 días, incluso los 404).
   const pic = (url, small) => (/^\/imagenes\/[^?#]+\.(jpe?g|png|webp)$/i.test(url || "") ? url.replace(/\.(jpe?g|png|webp)$/i, small ? "-540.webp" : ".webp") + "?v=2" : url);
 
-  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
+  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, splitSize, mergeSizes, sizeRank, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
   root.DK = api; // window.DK en el navegador, globalThis.DK en Node (tests y seed)
 })(globalThis);
