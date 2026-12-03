@@ -132,7 +132,7 @@ function card(p) {
         : `<button class="add" data-add="${p.id}" ${quick ? 'data-pick="1"' : ""} aria-label="${quick ? "Elegir opciones de" : "Agregar a Mi pedido"} ${esc(p.nombre)}">${icon(quick ? "arrow" : "plus")}</button>`}</div>
   </article>`;
 }
-const consultUrl = (p) => `https://api.whatsapp.com/send?phone=${DK.WA_NUMBER}&text=${encodeURIComponent("Hola Dögker, ¿me cuentan cuándo vuelve a estar disponible: " + p.nombre)}`;
+const consultUrl = (p) => `https://api.whatsapp.com/send?phone=${DK.WA_NUMBER}&text=${encodeURIComponent("¡Hola, Dögker! 👋🐾 ¿Me cuentan cuándo vuelve a estar disponible este producto?\n\n🛍️ " + p.nombre)}`;
 const groupsFirst = (list) => { const seen = new Set(); return list.filter((p) => { const k = groupKey(p); if (seen.has(k)) return false; seen.add(k); return true; }); };
 
 /* ---------- router ---------- */
@@ -402,7 +402,7 @@ function renderProduct(p) {
         <span class="muted">Estimado: depende de la hora en que confirmemos tu pedido (hora de Bogotá).</span></div>
       <details style="margin-top:20px"><summary>Entregas y envíos</summary><p class="muted small">Coordinamos cada entrega por WhatsApp. El costo del envío depende de la zona y te lo confirmamos antes del pago.</p></details>
       <div class="share">Compartir:
-        <a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent(p.nombre + " en Dögker: " + location.href)}">${icon("wa")}WhatsApp</a>
+        <a target="_blank" rel="noopener" href="https://api.whatsapp.com/send?text=${encodeURIComponent("🐾 " + p.nombre + " en Dögker 👉 " + location.href)}">${icon("wa")}WhatsApp</a>
         <button data-share="${location.href}">${icon("share")}Copiar enlace</button></div>
     </div></div></div>
   <section class="section" style="background:var(--ivory-soft)"><div class="wrap"><div class="section__head"><h2>También te puede gustar</h2></div>
@@ -508,7 +508,7 @@ function renderContact() {
     </div></div>`;
   $("#cform").onsubmit = (e) => {
     e.preventDefault();
-    const text = `Hola Dögker, soy ${$("#cname").value.trim()}.\nMotivo: ${$("#ctype").value}\n\n${$("#cmsg").value.trim()}`;
+    const text = `¡Hola, Dögker! 👋🐾 Soy ${$("#cname").value.trim()}.\n📌 Motivo: ${$("#ctype").value}\n\n💬 ${$("#cmsg").value.trim()}`;
     window.open(`https://api.whatsapp.com/send?phone=${DK.WA_NUMBER}&text=${encodeURIComponent(text)}`, "_blank", "noopener");
   };
 }

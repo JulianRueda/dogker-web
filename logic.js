@@ -112,13 +112,13 @@
 
   // api.whatsapp.com y no wa.me: la redirección de wa.me cambia los emojis por �
   function waMessage(lines, dest) {
-    let sub = 0; const out = ["¡Hola Dögker! Quiero hacer este pedido 🐾", ""];
+    let sub = 0; const out = ["¡Hola, Dögker! 👋🐾 Quiero hacer este pedido:", ""];
     lines.forEach((l, i) => {
       const t = l.price != null ? l.price * l.qty : null; if (t != null) sub += t;
-      out.push(`${i + 1}. ${l.name}${l.variant ? " — " + l.variant : ""}`);
+      out.push(`🛍️ ${i + 1}. ${l.name}${l.variant ? " — " + l.variant : ""}`);
       out.push(`   Ref: ${l.ref} · ${l.qty} × ${l.price != null ? cop(l.price) : "precio por confirmar"}${t != null ? " = " + cop(t) : ""}`);
     });
-    out.push("", `Subtotal: ${cop(sub)}`, `Entrega: ${dest}`, "Envío: por confirmar según la zona", "", "Entiendo que es una solicitud pendiente de confirmación de disponibilidad y entrega.");
+    out.push("", `💛 Subtotal: ${cop(sub)}`, `📍 Entrega: ${dest}`, "🚚 Envío: por confirmar según la zona", "", "🤝 Entiendo que es una solicitud pendiente de confirmación de disponibilidad y entrega.");
     // api.WA_NUMBER se lee al llamar: la tienda lo reemplaza por el número editado en el panel.
     return { text: out.join("\n"), url: `https://api.whatsapp.com/send?phone=${api.WA_NUMBER}&text=${encodeURIComponent(out.join("\n"))}`, subtotal: sub };
   }
