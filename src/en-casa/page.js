@@ -15,15 +15,18 @@ export default function mount(host) {
   characters(root);
 }
 
+// AAAA-MM-DD de hoy + n días
+const isoDay = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return d.toLocaleDateString("en-CA"); };
+
 function planner(root) {
   const $ = id => root.getElementById(id);
   const money = value => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(value);
   const dateLabel = value => new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(value + 'T12:00:00Z'));
   const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-  const block = (service = 'visit60', start = '2026-12-07', end = start, time = '10:00') => ({ service, start, end, time });
+  const first = isoDay(1);
+  const block = (service = 'visit60', start = first, end = start, time = '10:00') => ({ service, start, end, time });
   let blocks = [block()];
   let latest = null;
-  let videoUrl = null;
   function rangeText(line) {
     if (line.service.id === 'night') return dateLabel(line.start) + ', 7:00 p. m. — ' + dateLabel(line.end) + ', 7:00 a. m.';
     const range = line.start === line.end ? dateLabel(line.start) : dateLabel(line.start) + ' — ' + dateLabel(line.end) + ' (cada día)';
@@ -32,7 +35,7 @@ function planner(root) {
   function renderBlocks() {
     $('blocks').innerHTML = blocks.map((entry, index) => {
       const isNight = entry.service === 'night';
-      return `<section class="block" aria-labelledby="block-title-${index}"><div class="block-head"><h3 id="block-title-${index}">Acompañamiento ${index + 1}</h3>${blocks.length > 1 ? `<button type="button" class="remove-block" data-remove="${index}" aria-label="Quitar acompañamiento ${index + 1}">Quitar</button>` : ''}</div><div class="block-fields"><label class="service-field" for="service-${index}">Modalidad<select id="service-${index}" data-index="${index}" data-field="service">${DogkerPlan.SERVICES.map(service => `<option value="${service.id}"${service.id === entry.service ? ' selected' : ''}>${service.label}</option>`).join('')}</select></label><label for="start-${index}">${isNight ? 'Fecha de entrada' : 'Primera fecha'}<input id="start-${index}" type="date" min="2026-12-01" max="2030-12-31" value="${escape(entry.start)}" data-index="${index}" data-field="start"></label><label for="end-${index}">${isNight ? 'Fecha de salida (7 a. m.)' : 'Última fecha, incluida'}<input id="end-${index}" type="date" min="2026-12-01" max="2030-12-31" value="${escape(entry.end)}" data-index="${index}" data-field="end"></label>${isNight ? '' : `<label for="time-${index}">Hora de inicio<input id="time-${index}" type="time" value="${escape(entry.time)}" data-index="${index}" data-field="time"></label>`}</div><p class="block-note">${isNight ? 'Cada noche va de 7:00 p. m. a 7:00 a. m. La fecha de salida no añade otra noche. Incluye descanso del cuidador.' : entry.service.startsWith('visit') ? 'El tiempo incluye el ingreso y comienza con el aviso en tiempo real desde portería o el punto acordado. Preparamos las autorizaciones en el encuentro gratuito. Puedes pedir una videollamada durante la visita.' : 'Permanencia continua durante las horas elegidas. Los horarios especiales se confirman en la propuesta final.'}</p></section>`;
+      return `<section class="block" aria-labelledby="block-title-${index}"><div class="block-head"><h3 id="block-title-${index}">Acompañamiento ${index + 1}</h3>${blocks.length > 1 ? `<button type="button" class="remove-block" data-remove="${index}" aria-label="Quitar acompañamiento ${index + 1}">Quitar</button>` : ''}</div><div class="block-fields"><label class="service-field" for="service-${index}">Modalidad<select id="service-${index}" data-index="${index}" data-field="service">${DogkerPlan.SERVICES.map(service => `<option value="${service.id}"${service.id === entry.service ? ' selected' : ''}>${service.label}</option>`).join('')}</select></label><label for="start-${index}">${isNight ? 'Fecha de entrada' : 'Primera fecha'}<input id="start-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.start)}" data-index="${index}" data-field="start"></label><label for="end-${index}">${isNight ? 'Fecha de salida (7 a. m.)' : 'Última fecha, incluida'}<input id="end-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.end)}" data-index="${index}" data-field="end"></label>${isNight ? '' : `<label for="time-${index}">Hora de inicio<input id="time-${index}" type="time" value="${escape(entry.time)}" data-index="${index}" data-field="time"></label>`}</div><p class="block-note">${isNight ? 'Cada noche va de 7:00 p. m. a 7:00 a. m. La fecha de salida no añade otra noche. Incluye descanso del cuidador.' : entry.service.startsWith('visit') ? 'El tiempo incluye el ingreso y comienza con el aviso en tiempo real desde portería o el punto acordado. Preparamos las autorizaciones en el encuentro gratuito. Puedes pedir una videollamada durante la visita.' : 'Permanencia continua durante las horas elegidas. Los horarios especiales se confirman por WhatsApp.'}</p></section>`;
     }).join('');
     updateQuote();
   }
@@ -59,10 +62,10 @@ function planner(root) {
   }
   function selectTemplate(template) {
     if (template === 'visit') blocks = [block()];
-    if (template === 'afternoon') blocks = [block('hours3', '2026-12-07', '2026-12-07', '14:00')];
-    if (template === 'twice') blocks = [block('visit60', '2026-12-07', '2026-12-13', '09:00'), block('visit60', '2026-12-07', '2026-12-13', '16:00')];
-    if (template === 'nights') blocks = [block('night', '2026-12-07', '2027-01-01', '19:00')];
-    if (template === 'combined') blocks = [block('night', '2026-12-07', '2026-12-14', '19:00'), block('visit60', '2026-12-07', '2026-12-13', '12:00')];
+    if (template === 'afternoon') blocks = [block('hours3', first, first, '14:00')];
+    if (template === 'twice') blocks = [block('visit60', first, isoDay(7), '09:00'), block('visit60', first, isoDay(7), '16:00')];
+    if (template === 'nights') blocks = [block('night', first, isoDay(26), '19:00')];
+    if (template === 'combined') blocks = [block('night', first, isoDay(8), '19:00'), block('visit60', first, isoDay(7), '12:00')];
     renderBlocks();
     $('tu-plan').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
@@ -85,7 +88,7 @@ function planner(root) {
     if (remove) { blocks.splice(Number(remove.dataset.remove), 1); renderBlocks(); }
   });
   $('add-block').addEventListener('click', () => {
-    if (blocks.length >= 10) { $('plan-error').hidden = false; $('plan-error').textContent = 'Este simulador admite hasta 10 bloques. Podemos revisar calendarios más complejos por WhatsApp.'; return; }
+    if (blocks.length >= 10) { $('plan-error').hidden = false; $('plan-error').textContent = 'Puedes añadir hasta 10 bloques. Podemos revisar calendarios más complejos por WhatsApp.'; return; }
     blocks.push(block('visit60', blocks[0].start, blocks[0].start, '13:00'));
     renderBlocks();
     $('service-' + (blocks.length - 1)).focus({ preventScroll: true });
@@ -107,9 +110,9 @@ function planner(root) {
     }
     const city = $('city').value === 'bogota' ? 'Bogotá' : 'Bucaramanga';
     const pet = $('pets').selectedOptions[0].textContent;
-    const lines = ['🧪 PRUEBA DEL SITIO · DogKer en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a mi peludito.', '', '📍 Ciudad: ' + city, '🏡 Sector: ' + $('neighborhood').value.trim(), '🐾 Peluditos: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
+    const lines = ['DogKer en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a mi peludito.', '', '📍 Ciudad: ' + city, '🏡 Sector: ' + $('neighborhood').value.trim(), '🐾 Peluditos: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
     latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : line.service.id.startsWith('hours') ? '☀️' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + ' servicio(s) × ' + money(line.rate) + ' = ' + money(line.subtotal)); });
-    lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP (tarifas propuestas)', 'Sujeto a cobertura, disponibilidad y valor final; fechas especiales y cuidados adicionales por confirmar.', '', '📲 Avisos, fotos y reportes en tiempo real, con videollamada a petición.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
+    lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Sujeto a cobertura, disponibilidad y valor final; fechas especiales y cuidados adicionales por confirmar.', '', '📲 Avisos, fotos y reportes en tiempo real, con videollamada a petición.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
     const message = lines.join('\n');
     $('review-summary').textContent = message;
     $('whatsapp-plan').href = 'https://wa.me/573125575932?text=' + encodeURIComponent(message);
@@ -126,22 +129,6 @@ function planner(root) {
     try { await navigator.clipboard.writeText($('review-summary').textContent); $('copy-status').textContent = 'Resumen copiado. No se ha enviado a nadie.'; }
     catch { $('copy-status').textContent = 'Este navegador no permitió copiar automáticamente. Puedes seleccionar y copiar el texto del resumen.'; }
   });
-  $('video-launch').addEventListener('click', () => $('video-dialog').showModal());
-  $('video-dialog').addEventListener('close', () => $('preview-video').pause());
-  $('preview-video').addEventListener('error', () => { $('video-error').hidden = false; $('video-error').textContent = 'Este navegador no pudo reproducir el archivo. Prueba con un video MP4 compatible.'; });
-  $('video-file').addEventListener('change', () => {
-    const file = $('video-file').files[0];
-    if (!file) return;
-    $('video-error').hidden = true;
-    if (!file.type.startsWith('video/') || file.size > 200 * 1024 * 1024) { $('video-error').hidden = false; $('video-error').textContent = 'Elige un video de hasta 200 MB para esta prueba local.'; return; }
-    if (videoUrl) URL.revokeObjectURL(videoUrl);
-    videoUrl = URL.createObjectURL(file);
-    $('preview-video').src = videoUrl;
-    $('preview-video').hidden = false;
-    $('video-empty').hidden = true;
-    $('preview-video').load();
-  });
-  window.addEventListener('beforeunload', () => { if (videoUrl) URL.revokeObjectURL(videoUrl); });
   renderBlocks();
 }
 

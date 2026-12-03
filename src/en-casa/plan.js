@@ -26,7 +26,7 @@
       if (!service || !Number.isFinite(start) || !Number.isFinite(end) || !Number.isFinite(at)) { errors.push('Completa las fechas y el horario del bloque ' + (index + 1) + '.'); return; }
       const count = (end - start) / DAY + (service.id === 'night' ? 0 : 1);
       if (count < 1) { errors.push(service.id === 'night' ? 'La salida de la noche debe ser posterior al día de entrada.' : 'La última fecha no puede ser anterior a la primera.'); return; }
-      if (count > 366) { errors.push('Para este simulador, divide los planes de más de un año en períodos menores.'); return; }
+      if (count > 366) { errors.push('Divide los planes de más de un año en períodos menores.'); return; }
       lines.push({ ...block, service, count, index });
       for (let i = 0; i < count; i++) intervals.push({ start: start + i * DAY + at, end: start + i * DAY + at + service.minutes * 60000, block: index });
     });

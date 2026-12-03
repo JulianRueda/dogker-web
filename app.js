@@ -93,6 +93,7 @@ function applyCatalog({ cats, prods, txt }) {
   $("#mainNav").innerHTML = `<a href="#/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="dd__menu" id="prodMenu"><a href="#/c/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="#/c/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
+    <a href="#/dogker-en-casa">Dogker en Casa</a>
     <a href="#/contacto">Contáctanos</a>`;
   $("#prodBtn").onclick = (e) => { e.stopPropagation(); const b = $("#prodBtn"); const o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.parentElement.classList.toggle("open", o); };
   $("#footCats").innerHTML = DEPTS.map((d) => `<li><a href="#/c/${d.slug}">${esc(d.name)}</a></li>`).join("");
@@ -466,7 +467,7 @@ function renderInfo(page) {
     <div class="${legal ? "legal" : ""}">${html}</div></div>`; // Cómo pedir y Entregas usan el ancho completo, como en el home
 }
 
-// Página propia (solo por enlace directo); sus estilos y código se descargan al abrirla.
+// Página propia; sus estilos y código se descargan al abrirla.
 function renderEnCasa() {
   document.title = "Dogker en Casa · Dögker";
   if ($("#enCasa")) return; // repintado con datos nuevos: no borrar lo que la persona ya escribió
