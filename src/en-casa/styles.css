@@ -107,7 +107,7 @@ input:focus,select:focus{border-color:var(--ink)}
 .how-section{background:var(--red)}
 .how-section h2,.how-section .overline{color:var(--cream)}
 .how-section .section-head>p{color:#fff}
-.steps article{background:var(--white);border:0;border-radius:24px;padding:28px}
+.steps article{background:var(--cream);border:0;border-radius:24px;padding:28px}
 .steps h3{font:400 22px/1.1 var(--heading)}
 .team-section{background:transparent}
 .team-person{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:28px}
