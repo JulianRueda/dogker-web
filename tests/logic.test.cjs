@@ -39,4 +39,9 @@ assert.ok(P.some((p) => DK.matches(p, "arena gatos")));
 assert.ok(P.filter((p) => DK.matches(p, "peluches")).length >= 30);
 // Todo producto cae en una categoría conocida
 assert.deepStrictEqual(P.filter((p) => !DK.deptOf(p._col)).map((p) => p.id), []);
+// Panel: nombre, talla y color se unen y se separan sin perder nada
+const parts = { base: "Juguete Bowling", size: "M", color: "Rojo" };
+assert.strictEqual(DK.composeName(parts), "Juguete Bowling M - Rojo");
+assert.deepStrictEqual(DK.parseName(DK.composeName(parts)), parts);
+assert.strictEqual(DK.composeName({ base: " Cama ", size: "", color: "" }), "Cama");
 console.log("logic ok");

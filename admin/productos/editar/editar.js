@@ -9,6 +9,7 @@ let images = [];   // { id?, url, blob?, busy? }  — el orden del arreglo es el
 let variants = []; // { id, size_label, price, sale_price, in_stock }
 let removedImages = [], cats = [], dirty = false, saving = false;
 const original = { variantIds: [], imageIds: [] };
+let parts = DK.parseName(""); // nombre, talla y color por separado; prod.name solo cambia si se editan
 
 const newVariant = () => ({ id: crypto.randomUUID(), size_label: "", price: null, sale_price: null, in_stock: true });
 
@@ -21,6 +22,7 @@ async function load() {
     if (error) { app.innerHTML = `<div class="empty-a">No encontramos este producto. <a href="/admin/productos/">Volver a la lista</a></div>`; return; }
     const { product_images: pi, product_variants: pv, ...rest } = data;
     prod = rest;
+    parts = DK.parseName(prod.name);
     images = pi.sort((a, b) => a.display_order - b.display_order).map((i) => ({ id: i.id, url: i.image_url }));
     variants = pv.sort((a, b) => a.display_order - b.display_order).map(({ id, size_label, price, sale_price, in_stock }) => ({ id, size_label, price, sale_price, in_stock }));
     original.variantIds = variants.map((v) => v.id); original.imageIds = images.map((i) => i.id);
@@ -45,8 +47,16 @@ function render() {
     <div class="ahead"><div><h1>${id ? esc(prod.name) : "Nuevo producto"}</h1>${prod.slug ? `<p class="muted">Ref. ${esc(prod.slug)} · <a href="/#/p/${esc(prod.slug)}" target="_blank" rel="noopener">ver en la tienda</a></p>` : ""}</div></div>
 
     <section class="acard"><h2>Información</h2>
-      <label class="field"><span>Nombre del producto *</span><input id="name" value="${esc(prod.name)}" maxlength="140" required>
-        <small>Para agrupar colores en una sola ficha usa «Nombre - Color», por ejemplo «Arnés Honey - Rojo».</small></label>
+      <label class="field"><span>Nombre del producto *</span><input id="p_base" value="${esc(parts.base)}" maxlength="110" placeholder="Ej. Arnés Honey" required>
+        <small>Sin el color ni la talla: van en los campos de abajo.</small></label>
+      <div class="grid2">
+        <label class="field"><span>Color o diseño (opcional)</span><input id="p_color" list="colors" value="${esc(parts.color)}" maxlength="30" placeholder="Ej. Rojo">
+          <datalist id="colors">${Object.keys(DK.SWATCH).map((c) => `<option>${c[0].toUpperCase() + c.slice(1)}</option>`).join("")}</datalist>
+          <small>Crea un producto por color, con el mismo nombre: la tienda los muestra en una sola ficha.</small></label>
+        <label class="field"><span>Talla del producto (opcional)</span><select id="p_size"><option value="">No aplica</option>${DK.SIZES.map((s) => `<option ${parts.size === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+          <small>Solo si cada talla es un producto aparte con sus propias fotos. Si no, usa «Tallas y precios».</small></label>
+      </div>
+      <p class="hint">Se guarda como: <b id="fullName">${esc(prod.name) || "—"}</b></p>
       <label class="field"><span>Descripción</span><textarea id="description" rows="5">${esc(prod.description)}</textarea></label>
       <div class="grid2">
         <label class="field"><span>Categoría</span><select id="category_id">${catOptions()}</select></label>
@@ -95,7 +105,8 @@ function render() {
 const touch = () => { dirty = true; const s = $("#state"); if (s) s.textContent = "Tienes cambios sin guardar."; };
 
 function wire() {
-  ["name", "description", "dimensions", "variant_label"].forEach((k) => ($("#" + k).oninput = (e) => { prod[k] = e.target.value; touch(); }));
+  ["base", "color", "size"].forEach((k) => ($("#p_" + k).oninput = (e) => { parts[k] = e.target.value; prod.name = parts.base.trim() ? DK.composeName(parts) : ""; $("#fullName").textContent = prod.name || "—"; touch(); }));
+  ["description", "dimensions", "variant_label"].forEach((k) => ($("#" + k).oninput = (e) => { prod[k] = e.target.value; touch(); }));
   $("#variant_label").onchange = render;
   $("#category_id").onchange = (e) => { prod.category_id = e.target.value || null; touch(); };
   ["is_active", "is_featured"].forEach((k) => ($("#" + k).onchange = (e) => { prod[k] = e.target.checked; touch(); }));

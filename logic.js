@@ -63,6 +63,14 @@
   }
   const sizeRank = (s) => SIZES.indexOf(s);
 
+  // El panel edita nombre, talla y color por separado; se guardan juntos en products.name («Nombre Talla - Color»).
+  function parseName(name) {
+    const { base, variant } = splitName(name);
+    const { family, size } = splitSize(base);
+    return { base: family, size: size || "", color: variant || "" };
+  }
+  const composeName = ({ base, size, color }) => [base.trim(), size].filter(Boolean).join(" ") + (color.trim() ? " - " + color.trim() : "");
+
   // "Tallas: XS, S, L y XL Precios: XS: $48.200 S: $57.800" -> [{size:'XS',price:48200},...]
   function parseSizes(desc) {
     const m = /Precios?:\s*([\s\S]*)$/.exec(desc || "");
@@ -118,6 +126,6 @@
   // ?v=: cambia la URL para que los navegadores no reusen un 404 guardado en caché (Vercel cachea /imagenes 30 días, incluso los 404).
   const pic = (url, small) => (/^\/imagenes\/[^?#]+\.(jpe?g|png|webp)$/i.test(url || "") ? url.replace(/\.(jpe?g|png|webp)$/i, small ? "-540.webp" : ".webp") + "?v=2" : url);
 
-  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, splitSize, mergeSizes, sizeRank, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
+  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, splitSize, mergeSizes, sizeRank, SIZES, SWATCH, parseName, composeName, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
   root.DK = api; // window.DK en el navegador, globalThis.DK en Node (tests y seed)
 })(globalThis);

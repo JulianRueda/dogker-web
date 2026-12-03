@@ -40,8 +40,8 @@ export const CONTENT = [
   ["Contacto", "whatsapp_number", "Número de WhatsApp (solo números, con 57 al inicio)", "573125575932"],
   ["Contacto", "whatsapp_display", "WhatsApp como se muestra en la página", "+57 312 557 5932"],
   ["Contacto", "instagram_user", "Usuario de Instagram (sin @)", "dogkercol"],
-  ["Contacto", "tiktok_user", "Usuario de TikTok (sin @; vacío = no se muestra)", ""],
-  ["Contacto", "facebook_url", "Enlace de la página de Facebook (vacío = no se muestra)", ""],
+  ["Contacto", "tiktok_user", "Usuario de TikTok (sin @; vacío = no se muestra)", "_dogkercolombia_"],
+  ["Contacto", "facebook_url", "Enlace de la página de Facebook (vacío = no se muestra)", "https://www.facebook.com/profile.php?id=61595132386023"],
 
   ["Pie de página", "footer_about", "Descripción de la marca", "Productos premium para el juego, el paseo y el cuidado de tu mascota. Calidad en cada detalle y atención cercana en cada pedido."],
   ["Pie de página", "footer_wa_title", "Recuadro WhatsApp: título", "¿Dudas antes de pedir?"],

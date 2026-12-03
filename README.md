@@ -54,7 +54,8 @@ Para quitarle el acceso: Users → el usuario → **Delete user**.
 ## Qué puede editar el cliente
 
 - **Productos**: nombre, descripción, medidas, categoría, visible/oculto, destacado en el inicio, orden (flechas), varias fotos (subir, reordenar, la primera es la principal; se comprimen a 1600 px en el navegador) y N filas de **talla + precio + precio de oferta + disponible**. El nombre de la opción también se edita (Talla, Tamaño, Aroma…).
-- Colores: un producto por color, nombrado «Nombre - Color» (ej. «Arnés Honey - Rojo»); la tienda los agrupa en una ficha con selector de color, igual que el diseño original.
+- Colores: un producto por color, con el mismo nombre y el campo «Color o diseño»; la tienda los agrupa en una ficha con selector de color.
+- Tallas: filas en «Tallas y precios». Si cada talla es un producto aparte (fotos propias), usa el campo «Talla del producto» y la tienda las une en una ficha.
 - **Categorías**: menú principal y subcategorías, orden y foto redonda del inicio.
 - **Textos de la página**: banner, secciones del inicio, pasos, contacto/WhatsApp, Instagram, pie de página y páginas de ayuda. Si un campo queda vacío, la página usa el texto original.
 
