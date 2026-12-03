@@ -1,5 +1,6 @@
 // Portado de la propuesta "Dogker en Casa": mismo comportamiento, dentro de un shadow root para no mezclar estilos con la tienda.
 import "./plan.js";
+import { revealAll, tilt, magnetic } from "../../fx.js";
 import html from "./page.html?raw";
 import css from "./styles.css?inline";
 
@@ -13,6 +14,10 @@ export default function mount(host) {
   });
   planner(root);
   characters(root);
+  // mismas micro interacciones del home
+  revealAll(root, ".section-head, .service-card, .how-steps li, .steps article, .team-person, .faq-list details");
+  tilt(root.querySelector(".hero-image"));
+  magnetic(root, ".button:not(.full)");
 }
 
 // AAAA-MM-DD de hoy + n días

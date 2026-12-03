@@ -114,3 +114,20 @@ input:focus,select:focus{border-color:var(--ink)}
 
 @media(min-width:1024px){.section{padding-block:96px}.hero{padding-block:72px}}
 @media(max-width:700px){.team-person{grid-template-columns:1fr;padding:22px}}
+
+/* micro interacciones del home (JS en /fx.js) */
+@media (prefers-reduced-motion:no-preference){
+  .rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease) var(--d,0ms),transform .8s var(--ease) var(--d,0ms)}
+  .rv.in{opacity:1;transform:none}
+}
+.button{transition:transform .15s var(--ease),background-color .2s var(--ease),translate .35s var(--ease)}
+.button:active{transform:scale(.98)}
+.chip:active,.peludito-option:active{transform:scale(.95)}
+.hero-image{transform:perspective(1400px) rotateX(calc(var(--py,0) * -5deg)) rotateY(calc(var(--px,0) * 7deg));transition:transform .7s var(--ease)}
+.photo-note{transform:translate(calc(var(--px,0) * -12px),calc(var(--py,0) * -10px));transition:transform .7s var(--ease)}
+.how-steps b{display:inline-block;transition:transform .4s var(--spring)}
+@media (hover:hover) and (pointer:fine){
+  .how-steps li:hover,.steps article:hover,.service-card.rv.in:hover{transform:translateY(-6px);box-shadow:0 24px 40px -28px rgba(43,29,26,.4)}
+  .how-steps li:hover b{transform:rotate(-10deg) scale(1.1)}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

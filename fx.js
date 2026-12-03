@@ -13,9 +13,10 @@ export function pop(el) {
 const io = "IntersectionObserver" in window && new IntersectionObserver((entries) => entries.forEach((e) => {
   if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
 }), { rootMargin: "0px 0px -8% 0px" });
-export function revealAll(root) {
+const REVEAL = ".section__head, .grid > *, .step, .delivery > div, .arena__in > *, .cats-wrap, .contact__form, .contact__list li";
+export function revealAll(root, selector = REVEAL) {
   if (!io) return;
-  root.querySelectorAll(".section__head, .grid > *, .step, .delivery > div, .arena__in > *, .cats-wrap, .contact__form, .contact__list li").forEach((el) => {
+  root.querySelectorAll(selector).forEach((el) => {
     el.classList.add("rv");
     el.style.setProperty("--d", ([...el.parentNode.children].indexOf(el) % 4) * 70 + "ms");
     io.observe(el);
@@ -34,15 +35,20 @@ export function tilt(el) {
 }
 
 // Botones magnéticos: el botón se acerca un poco al cursor y vuelve al salir.
-let mag = null;
-document.addEventListener("pointermove", (e) => {
-  const b = fine.matches && !still() ? e.target.closest?.(".btn:not(.btn--block), .cart-btn") : null;
-  if (mag && mag !== b) mag.style.translate = "";
-  mag = b; if (!b) return;
-  const r = b.getBoundingClientRect();
-  b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
-}, { passive: true });
-document.addEventListener("pointerleave", () => { if (mag) mag.style.translate = ""; mag = null; });
+// scope: document, o el shadow root de una página (desde fuera sus botones no se ven)
+export function magnetic(scope, selector) {
+  let mag = null;
+  const release = () => { if (mag) mag.style.translate = ""; mag = null; };
+  scope.addEventListener("pointermove", (e) => {
+    const b = fine.matches && !still() ? e.target.closest?.(selector) : null;
+    if (mag !== b) release();
+    mag = b; if (!b) return;
+    const r = b.getBoundingClientRect();
+    b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
+  }, { passive: true });
+  scope.addEventListener("pointerleave", release);
+}
+magnetic(document, ".btn:not(.btn--block), .cart-btn");
 
 // Sombra del header solo cuando hay scroll.
 const header = document.querySelector(".header");
