@@ -147,6 +147,7 @@ function route(keepScroll) { // keepScroll: repintado con datos nuevos, sin move
   else if (seg[0] === "buscar") renderCatalog("todo", params);
   else if (seg[0] === "info") renderInfo(seg[1]);
   else if (seg[0] === "contacto") renderContact();
+  else if (seg[0] === "dogker-en-casa") renderEnCasa();
   else renderHome();
   revealAll(main);
   const y = store.get("dogker-scroll", {})[location.hash] || 0;
@@ -463,6 +464,15 @@ function renderInfo(page) {
     <h1 style="font-size:clamp(2.4rem,5vw,4rem);margin-bottom:24px">${title}</h1>
     ${legal ? `<div class="scroller" style="margin-bottom:28px">${LEGAL_PAGES.map(([s, n]) => `<a class="chip" href="#/info/${s}" aria-current="${s === page}">${n}</a>`).join("")}</div>` : ""}
     <div class="${legal ? "legal" : ""}">${html}</div></div>`; // Cómo pedir y Entregas usan el ancho completo, como en el home
+}
+
+// Página propia (solo por enlace directo); sus estilos y código se descargan al abrirla.
+function renderEnCasa() {
+  document.title = "Dogker en Casa · Dögker";
+  if ($("#enCasa")) return; // repintado con datos nuevos: no borrar lo que la persona ya escribió
+  main.innerHTML = `<div id="enCasa"></div>`;
+  const host = $("#enCasa");
+  import("./src/en-casa/page.js").then(({ default: mount }) => { if (host.isConnected) mount(host); });
 }
 
 function renderContact() {

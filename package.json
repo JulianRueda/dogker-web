@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node tests/logic.test.cjs && node tests/seed.test.mjs && node tests/catalogo.test.mjs && node tests/drive.test.mjs",
+    "test": "node tests/logic.test.cjs && node tests/seed.test.mjs && node tests/catalogo.test.mjs && node tests/drive.test.mjs && node tests/en-casa.test.mjs",
     "seed": "node scripts/seed.mjs"
   },
   "dependencies": {
