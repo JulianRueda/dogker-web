@@ -110,6 +110,7 @@
     return { when: day === "Sat" ? "el lunes" : "mañana", window: "11 a. m. y 1 p. m." };
   }
 
+  // api.whatsapp.com y no wa.me: la redirección de wa.me cambia los emojis por �
   function waMessage(lines, dest) {
     let sub = 0; const out = ["¡Hola Dögker! Quiero hacer este pedido 🐾", ""];
     lines.forEach((l, i) => {
@@ -119,7 +120,7 @@
     });
     out.push("", `Subtotal: ${cop(sub)}`, `Entrega: ${dest}`, "Envío: por confirmar según la zona", "", "Entiendo que es una solicitud pendiente de confirmación de disponibilidad y entrega.");
     // api.WA_NUMBER se lee al llamar: la tienda lo reemplaza por el número editado en el panel.
-    return { text: out.join("\n"), url: `https://wa.me/${api.WA_NUMBER}?text=${encodeURIComponent(out.join("\n"))}`, subtotal: sub };
+    return { text: out.join("\n"), url: `https://api.whatsapp.com/send?phone=${api.WA_NUMBER}&text=${encodeURIComponent(out.join("\n"))}`, subtotal: sub };
   }
 
   // Fotos propias del sitio (/imagenes/…) existen en WebP 1080 y miniatura 540; las subidas al bucket se usan tal cual.

@@ -114,13 +114,14 @@ function planner(root) {
       $('neighborhood').focus(); return;
     }
     const city = $('city').value === 'bogota' ? 'Bogotá' : 'Bucaramanga';
-    const pet = $('pets').selectedOptions[0].textContent;
-    const lines = ['Dogker en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a mi peludito.', '', '📍 Ciudad: ' + city, '🏡 Sector: ' + $('neighborhood').value.trim(), '🐾 Peluditos: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
-    latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : line.service.id.startsWith('hours') ? '☀️' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + ' servicio(s) × ' + money(line.rate) + ' = ' + money(line.subtotal)); });
-    lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Sujeto a cobertura, disponibilidad y valor final; fechas especiales y cuidados adicionales por confirmar.', '', '📲 Avisos, fotos y reportes en tiempo real, con videollamada a petición.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
+    const pet = $('pets').selectedOptions[0].textContent.toLowerCase();
+    const many = ['cats', 'custom'].includes($('pets').value);
+    const lines = ['Dogker en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a ' + (many ? 'mis peluditos.' : 'mi peludito.'), '', '📍 Ciudad: ' + city, '🏡 Barrio o sector: ' + $('neighborhood').value.trim(), '🐾 Para: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
+    latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : line.service.id.startsWith('hours') ? '☀️' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + (line.count === 1 ? ' servicio × ' : ' servicios × ') + money(line.rate) + ' = ' + money(line.subtotal)); });
+    lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Entiendo que la cobertura, la disponibilidad y el valor final se confirman por WhatsApp, igual que las fechas especiales y los cuidados adicionales.', '', '📲 Me gustaría recibir avisos, fotos y reportes en tiempo real, y poder pedir una videollamada.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
     const message = lines.join('\n');
     $('review-summary').textContent = message;
-    $('whatsapp-plan').href = 'https://wa.me/573125575932?text=' + encodeURIComponent(message);
+    $('whatsapp-plan').href = 'https://api.whatsapp.com/send?phone=573125575932&text=' + encodeURIComponent(message) /* wa.me daña los emojis */;
     $('copy-status').textContent = '';
     $('review-dialog').showModal();
   });

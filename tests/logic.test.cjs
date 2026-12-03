@@ -29,9 +29,9 @@ assert.ok(at("2026-11-22T15:00:00Z").note);                                 // d
 const m = DK.waMessage([{ name: "Arnés Honey - Rojo", variant: "Talla S", ref: "arnes-honey-rojo", qty: 2, price: 57800 }], "Bogotá");
 assert.ok(m.text.includes("2 × $ 57.800 = $ 115.600"));
 assert.strictEqual(m.subtotal, 115600);
-assert.ok(m.url.startsWith("https://wa.me/573125575932?text="));
+assert.ok(m.url.startsWith("https://api.whatsapp.com/send?phone=573125575932&text="));
 DK.WA_NUMBER = "570000000000";
-assert.ok(DK.waMessage([], "Bogotá").url.startsWith("https://wa.me/570000000000?text="));
+assert.ok(DK.waMessage([], "Bogotá").url.startsWith("https://api.whatsapp.com/send?phone=570000000000&text="));
 
 // Búsqueda con plurales y sinónimos
 const P = cat.productos.map((p) => ({ ...p, _col: DK.collectionOf(p) }));
