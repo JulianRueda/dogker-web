@@ -89,7 +89,7 @@ function applyCatalog({ cats, prods, txt }) {
   const catList = [...cats].sort(byOrder); const catById = Object.fromEntries(catList.map((c) => [c.id, c]));
   DEPTS = catList.filter((c) => !c.parent_id).map((d) => ({ slug: d.slug, name: d.name, image: d.image_url, cols: catList.filter((c) => c.parent_id === d.id).map((c) => c.name) }));
   P = prods.map((r) => toProduct(r, catById)); BY = {}; GROUPS = {};
-  P.forEach((p) => { BY[p.id] = p; (GROUPS[p._col + "|" + p._base] ||= []).push(p); });
+  P.forEach((p) => { BY[p.id] = p; (GROUPS[groupKey(p)] ||= []).push(p); });
   $("#mainNav").innerHTML = `<a href="#/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="dd__menu" id="prodMenu"><a href="#/c/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="#/c/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
@@ -113,7 +113,8 @@ function priceLabel(p) {
 
 /* ---------- helpers ---------- */
 const srcset = (u) => (pic(u, 1) !== u ? `srcset="${esc(pic(u, 1))} 540w, ${esc(pic(u))} 1080w"` : ""); // solo fotos propias tienen miniatura
-const groupOf = (p) => GROUPS[p._col + "|" + p._base] || [p];
+const groupKey = (p) => p._col + "|" + p._base.toLowerCase(); // el panel mezcla "Doble Altura" y "doble altura"
+const groupOf = (p) => GROUPS[groupKey(p)] || [p];
 function card(p) {
   const g = groupOf(p); const agot = p._estado === "agotado";
   const opts = g.length > 1
@@ -132,7 +133,7 @@ function card(p) {
   </article>`;
 }
 const consultUrl = (p) => `https://wa.me/${DK.WA_NUMBER}?text=${encodeURIComponent("Hola Dögker, ¿me cuentan cuándo vuelve a estar disponible: " + p.nombre)}`;
-const groupsFirst = (list) => { const seen = new Set(); return list.filter((p) => { const k = p._col + "|" + p._base; if (seen.has(k)) return false; seen.add(k); return true; }); };
+const groupsFirst = (list) => { const seen = new Set(); return list.filter((p) => { const k = groupKey(p); if (seen.has(k)) return false; seen.add(k); return true; }); };
 
 /* ---------- router ---------- */
 function route(keepScroll) { // keepScroll: repintado con datos nuevos, sin mover al visitante
@@ -197,7 +198,7 @@ function renderHome() {
 
   ${feat.length ? `<section class="section wrap" style="padding-top:40px"><div class="section__head"><div><div class="eyebrow">${esc(t("featured_eyebrow"))}</div><h2>${esc(t("featured_title"))}</h2></div>
     <a class="btn btn--secondary" href="${esc(t("featured_button_link"))}">${esc(t("featured_button_text"))}</a></div>
-    <div class="grid">${feat.map(card).join("")}</div></section>` : ""}
+    <div class="grid">${groupsFirst(feat).map(card).join("")}</div></section>` : ""}
 
   ${arena ? `<section class="arena"><div class="wrap arena__in">
     <a class="arena__img" href="#/p/${arena.id}"><img loading="lazy" decoding="async" src="${esc(pic(arena.imagen))}" ${srcset(arena.imagen)} sizes="(min-width:1024px) 50vw, 100vw" alt="${esc(arena.nombre)}" width="1080" height="1080"></a>
@@ -385,7 +386,7 @@ function renderProduct(p) {
       <div class="pdp__price" id="price"></div>
       <p class="small muted" style="margin:4px 0 0">Ref. ${esc(p.id)}${p.dim ? " · " + esc(p.dim) : ""}</p>
       <p class="desc" style="margin-top:18px">${esc(cleanDesc(p.descripcion))}</p>
-      ${g.length > 1 ? `<div class="opt"><div class="opt__label">Color: <b>${esc(p._variant)}</b></div><div class="opt__choices">${g.map((x) => `<a class="chip" href="#/p/${x.id}" aria-current="${x.id === p.id}">${swatchOf(x._variant) ? `<i style="width:14px;height:14px;border-radius:99px;background:${swatchOf(x._variant)}"></i>` : ""}${esc(x._variant)}</a>`).join("")}</div></div>` : ""}
+      ${g.length > 1 ? `<div class="opt"><div class="opt__label">${g.every((x) => !x._variant || x._variant.split("-").every(swatchOf)) ? "Color" : "Diseño"}: <b>${esc(p._variant || "Original")}</b></div><div class="opt__choices">${g.map((x) => `<a class="chip" href="#/p/${x.id}" aria-current="${x.id === p.id}">${swatchOf(x._variant) ? `<i style="width:14px;height:14px;border-radius:99px;background:${swatchOf(x._variant)}"></i>` : ""}${esc(x._variant || "Original")}</a>`).join("")}</div></div>` : ""}
       ${showSizes(p) ? `<div class="opt"><div class="opt__label">${esc(p.vLabel)}: <b id="sizeLbl">${esc(size)}</b></div><div class="opt__choices">${p.variants.map((s) => `<button class="chip" data-size="${esc(s.size)}" aria-pressed="${s.size === size}" ${s.inStock ? "" : 'disabled title="Agotado"'}>${esc(s.size)}${s.inStock ? (s.price != null ? " · " + cop(s.price) : "") : " · Agotada"}</button>`).join("")}</div></div>` : ""}
       ${agot ? `<a class="btn btn--primary btn--block" href="${consultUrl(p)}" target="_blank" rel="noopener">${icon("wa")}Pregúntanos cuándo llega</a>`
         : `<div class="buy"><div class="stepper" aria-label="Cantidad"><button id="qMinus" aria-label="Quitar uno">${icon("minus")}</button><span id="qty" aria-live="polite">1</span><button id="qPlus" aria-label="Agregar uno">${icon("plus")}</button></div>
@@ -400,7 +401,7 @@ function renderProduct(p) {
         <button data-share="${location.href}">${icon("share")}Copiar enlace</button></div>
     </div></div></div>
   <section class="section" style="background:var(--ivory-soft)"><div class="wrap"><div class="section__head"><h2>También te puede gustar</h2></div>
-    <div class="grid">${groupsFirst(P.filter((x) => x._col === p._col && x._base !== p._base).concat(P.filter((x) => x._dept === p._dept && x._col !== p._col))).slice(0, 4).map(card).join("")}</div></div></section>`;
+    <div class="grid">${groupsFirst(P.filter((x) => x._col === p._col && groupKey(x) !== groupKey(p)).concat(P.filter((x) => x._dept === p._dept && x._col !== p._col))).slice(0, 4).map(card).join("")}</div></div></section>`;
 
   let img = 0;
   const paint = () => {

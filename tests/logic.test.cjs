@@ -10,6 +10,9 @@ assert.deepStrictEqual(DK.parseSizes("Tallas: XS, S, L y XL Precios: XS: $48.200
 assert.deepStrictEqual(DK.parsePresentations("Presentaciones: Manzana 🍎 Durazno 🍑 Contenido: 2,4 kg"), ["Manzana", "Durazno"]);
 assert.strictEqual(DK.cop(57800), "$ 57.800");
 assert.deepStrictEqual(DK.splitName("Arnés Honey - Rojo"), { base: "Arnés Honey", variant: "Rojo" });
+assert.deepStrictEqual(DK.splitName("Collar Kronox Azul"), { base: "Collar Kronox", variant: "Azul" });
+assert.deepStrictEqual(DK.splitName("Lazo doble nudo Rosado-Azul"), { base: "Lazo doble nudo", variant: "Rosado-Azul" });
+assert.deepStrictEqual(DK.splitName("Collar para gatos Corazoncitos Azules"), { base: "Collar para gatos Corazoncitos Azules", variant: null });
 
 // Horarios Bogotá (UTC-5): límites 10 a. m. y 1 p. m., sábado y domingo
 const at = (iso) => DK.deliveryEstimate(new Date(iso));

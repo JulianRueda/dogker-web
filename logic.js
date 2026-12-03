@@ -31,10 +31,14 @@
   }
   const deptOf = (col) => DEPTS.find((d) => d.cols.includes(col)) || null;
 
-  // "Arnés Honey - Rojo" -> base "Arnés Honey", variante "Rojo"
+  // "Arnés Honey - Rojo" o "Collar Kronox Azul" -> base + color. Colores compuestos ("Rosado-Azul") y "Rosado claro" incluidos.
+  const HUE = "(?:rojo|roja|negro|negra|verde|azul|durazno|rosado|rosada|rosa|gris|amarillo|amarilla|morado|morada|naranja|camuflado|beige|fucsia|turquesa|blanco|blanca)(?: claro| oscuro)?";
+  const TRAILING_HUE = new RegExp(`^(.*\\S)\\s+(${HUE}(?:-${HUE})?)$`, "i");
   function splitName(name) {
     const i = name.lastIndexOf(" - ");
-    return i > 0 ? { base: name.slice(0, i).trim(), variant: name.slice(i + 3).trim() } : { base: name.trim(), variant: null };
+    if (i > 0) return { base: name.slice(0, i).trim(), variant: name.slice(i + 3).trim() };
+    const m = TRAILING_HUE.exec(name.trim());
+    return m ? { base: m[1], variant: m[2] } : { base: name.trim(), variant: null };
   }
 
   // "Tallas: XS, S, L y XL Precios: XS: $48.200 S: $57.800" -> [{size:'XS',price:48200},...]
@@ -53,7 +57,7 @@
   function dimensions(desc) { const m = /Dimensiones?:\s*([^\n]+?)(?=\s*$|\s+[A-Z][a-z]+:)/.exec(desc || ""); return m ? m[1].trim() : null; }
   function cleanDesc(desc) { return (desc || "").replace(/\s*(Color|Tallas|Precios?|Dimensiones?|Presentaciones?|Contenido):[\s\S]*$/, "").trim(); }
 
-  const SWATCH = { rojo: "#C62128", negro: "#232323", negra: "#232323", verde: "#3E7F4A", azul: "#2459A8", durazno: "#F2A27C", rosado: "#F08DB4", rosada: "#F08DB4", "rosado claro": "#F7BCD2", "rosado oscuro": "#D94C86", gris: "#9A9A9A", amarillo: "#F2C230", morado: "#7B3FA0", camuflado: "#6B6A3E", beige: "#D9C7A7", fucsia: "#D6247F", turquesa: "#2BB5B0" };
+  const SWATCH = { rojo: "#C62128", negro: "#232323", negra: "#232323", verde: "#3E7F4A", azul: "#2459A8", durazno: "#F2A27C", rosado: "#F08DB4", rosada: "#F08DB4", "rosado claro": "#F7BCD2", "rosado oscuro": "#D94C86", gris: "#9A9A9A", amarillo: "#F2C230", morado: "#7B3FA0", camuflado: "#6B6A3E", beige: "#D9C7A7", fucsia: "#D6247F", turquesa: "#2BB5B0", rosa: "#F08DB4", roja: "#C62128", amarilla: "#F2C230", morada: "#7B3FA0", naranja: "#EE7B22" };
   const swatchOf = (v) => SWATCH[norm(v)] || null;
 
   const SYN = { gato: ["gato", "arena", "arenera", "minino"], perro: ["perro", "arnes", "correa", "collar"], cama: ["cama"], juguete: ["juguete", "lazo", "peluche", "tpr"], arena: ["arena", "tofu", "arenera"], comida: ["comedero", "bebedero", "premio", "dispensador"], paseo: ["arnes", "correa", "collar", "transportador", "portabolsas"] };
