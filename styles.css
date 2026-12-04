@@ -444,3 +444,4 @@ html[data-header="3"] .hero__in>div{box-sizing:border-box;width:100%;max-width:1
 .hero__banner .hero__tag small{font-size:14px}
 .hero__banner .hero__tag b{font-size:30px}
 @media (max-width:767px){.hero__banner .hero__tag{bottom:10px;gap:2px;padding:10px 16px;border-radius:14px;font-size:15px}.hero__banner .hero__tag small{font-size:11px}.hero__banner .hero__tag b{font-size:19px}}
+@media (max-width:767px){html[data-header="3"] .hero__art{aspect-ratio:auto;height:calc(90vh - var(--hh,70px));height:calc(90svh - var(--hh,70px))}}
