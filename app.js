@@ -36,6 +36,9 @@ function socials() {
   ].filter(Boolean);
 }
 paintStatic();
+// Prueba de headers: ?header=1 o ?header=2 (sin el parámetro, el actual)
+const headerTest = new URLSearchParams(location.search).get("header");
+if (["1", "2"].includes(headerTest)) document.documentElement.dataset.header = headerTest;
 
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },

@@ -412,3 +412,22 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* catálogo en escritorio: buscador y orden arriba, todos los filtros visibles debajo */
 @media (min-width:1024px){.toolbar{position:static}.toolbar .search{flex:0 1 360px;min-width:180px;margin-right:auto}.toolbar .scroller{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible}}
+
+/* Prueba A/B del header: ?header=1 o ?header=2 (solo escritorio; en móvil y tablet queda como el actual) */
+@media (min-width:1024px){
+  html[data-header] .hero__in{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px;padding-bottom:56px}
+  html[data-header] .hero__fig{order:-1}
+  html[data-header] .hero__art{aspect-ratio:2.2;transform:none}
+  html[data-header] .hero__in>div{gap:20px}
+  html[data-header] .hero h1{font-size:clamp(3rem,5.5vw,5.1rem)}
+  html[data-header] .hero p{max-width:none}
+  html[data-header] .hero__main{top:0}
+  /* las fotos traen un marco de huellas: se recorta y se amplía el producto sin cortarlo a lo ancho */
+  html[data-header] .hero__main,html[data-header] .hero__side{display:flex;justify-content:center}
+  html[data-header] .hero__main img,html[data-header] .hero__side img{width:auto;max-width:100%;aspect-ratio:1;clip-path:inset(13.5%);transform:scale(1.34)}
+  html[data-header="1"] .hero__main{width:66%}
+  html[data-header="1"] .hero__side{width:32%;height:calc(50% - 8px)}
+  html[data-header="2"] .hero__art{aspect-ratio:2}
+  html[data-header="2"] .hero__main{width:calc(50% - 8px)}
+  html[data-header="2"] .hero__side{width:calc(50% - 8px);height:calc(50% - 8px)}
+}
