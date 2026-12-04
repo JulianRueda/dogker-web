@@ -36,9 +36,9 @@ function socials() {
   ].filter(Boolean);
 }
 paintStatic();
-// Prueba de headers: ?header=1 o ?header=2 (sin el parámetro, el actual)
+// Prueba de headers: ?header=1, 2 o 3 (sin el parámetro, el actual)
 const headerTest = new URLSearchParams(location.search).get("header");
-if (["1", "2"].includes(headerTest)) document.documentElement.dataset.header = headerTest;
+if (["1", "2", "3"].includes(headerTest)) document.documentElement.dataset.header = headerTest;
 
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
@@ -178,6 +178,14 @@ function renderHome() {
     return { label, items };
   }).filter((s) => s.items.length);
   const heroImg = ({ p, img }, big, eager) => `<img src="${esc(pic(img, !big))}" ${big ? `${srcset(img)} sizes="(min-width:1024px) 30vw, 70vw"` : ""} alt="${esc(p.nombre)}" width="1080" height="1080" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
+  // Header 3: una foto grupal por colección, enlazada a su categoría.
+  const banners = headerTest === "3" ? [["Peluches Dispensador", "hero-peluches-dispensador"], ["Peluches Alargados", "hero-peluches-alargados"]].map(([col, file], i) => {
+    const d = DEPTS.find((x) => x.cols.includes(col));
+    return { label: col, html: `<a class="hero__banner" href="#/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="/assets/${file}.webp" alt="${col}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></a>` };
+  }) : null;
+  const heroSlides = banners || slides.map(({ label, items: [m, ...side] }, i) => ({ label, html: `
+        <a class="hero__main" href="#/p/${m.p.id}">${heroImg(m, true, !i)}<span class="hero__tag"><small>${esc(label)}</small><span>${esc(m.p.nombre)}</span><b>${priceLabel(m.p)}</b></span></a>
+        ${side.map((x, k) => `<a class="hero__side hero__side--${k}" href="#/p/${x.p.id}">${heroImg(x, false, false)}</a>`).join("")}` }));
   const arena = BY[t("arena_product_ref")];
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
   const d = deliveryEstimate(new Date());
@@ -189,11 +197,9 @@ function renderHome() {
       <p>${esc(t("hero_subtitle"))}</p>
       <div class="hero__cta"><a class="btn btn--primary" href="${esc(t("hero_cta_primary_link"))}">${esc(t("hero_cta_primary_text"))}</a><a class="btn btn--secondary" href="${esc(t("hero_cta_secondary_link"))}">${esc(t("hero_cta_secondary_text"))}</a></div>
     </div>
-    ${slides.length ? `<figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
-      <div class="hero__art">${slides.map(({ label, items: [m, ...side] }, i) => `<div class="hero__slide" ${i ? 'aria-hidden="true" inert' : 'aria-current="true"'}>
-        <a class="hero__main" href="#/p/${m.p.id}">${heroImg(m, true, !i)}<span class="hero__tag"><small>${esc(label)}</small><span>${esc(m.p.nombre)}</span><b>${priceLabel(m.p)}</b></span></a>
-        ${side.map((x, k) => `<a class="hero__side hero__side--${k}" href="#/p/${x.p.id}">${heroImg(x, false, false)}</a>`).join("")}</div>`).join("")}</div>
-      <div class="hero__dots" role="group" aria-label="Elegir colección">${slides.map(({ label }, i) => `<button data-slide="${i}" aria-label="${esc(label)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
+    ${heroSlides.length ? `<figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
+      <div class="hero__art">${heroSlides.map(({ html }, i) => `<div class="hero__slide" ${i ? 'aria-hidden="true" inert' : 'aria-current="true"'}>${html}</div>`).join("")}</div>
+      <div class="hero__dots" role="group" aria-label="Elegir colección">${heroSlides.map(({ label }, i) => `<button data-slide="${i}" aria-label="${esc(label)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
     </div></section>
 
   <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="#/c/todo">Ver todo${icon("arrow")}</a></div>

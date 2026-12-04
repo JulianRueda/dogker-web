@@ -432,3 +432,8 @@ html[data-header="2"] .hero__fig{order:-1}
   html[data-header="2"] .hero__main{width:calc(50% - 8px)}
   html[data-header="2"] .hero__side{width:calc(50% - 8px);height:calc(50% - 8px)}
 }
+/* Header 3: solo la foto grupal de cada colección (16:9) y el texto debajo, en todos los anchos */
+html[data-header="3"] .hero__fig{order:-1}
+html[data-header="3"] .hero__art{aspect-ratio:16/9;transform:none}
+.hero__banner{display:block;height:100%;overflow:hidden;border-radius:20px;box-shadow:0 24px 48px -24px rgba(43,29,26,.3)}
+.hero__banner img{display:block;width:100%;height:100%;object-fit:cover}
