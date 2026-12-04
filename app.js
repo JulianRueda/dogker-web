@@ -181,7 +181,8 @@ function renderHome() {
   // Header 3: una foto grupal por colección, enlazada a su categoría.
   const banners = headerTest === "3" ? [["Peluches Dispensador", "hero-peluches-dispensador"], ["Peluches Alargados", "hero-peluches-alargados"]].map(([col, file], i) => {
     const d = DEPTS.find((x) => x.cols.includes(col));
-    return { label: col, html: `<a class="hero__banner" href="#/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="/assets/${file}.webp" alt="${col}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}></a>` };
+    const price = priceLabel({ variants: P.filter((p) => p._col === col).flatMap((p) => p.variants) });
+    return { label: col, html: `<a class="hero__banner" href="#/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="/assets/${file}.webp" alt="${col}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
   }) : null;
   const heroSlides = banners || slides.map(({ label, items: [m, ...side] }, i) => ({ label, html: `
         <a class="hero__main" href="#/p/${m.p.id}">${heroImg(m, true, !i)}<span class="hero__tag"><small>${esc(label)}</small><span>${esc(m.p.nombre)}</span><b>${priceLabel(m.p)}</b></span></a>
