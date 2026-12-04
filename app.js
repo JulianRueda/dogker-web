@@ -319,7 +319,7 @@ function deliveryBlock(d) {
     <div class="d2"><div class="dl__head"><span class="dl__ic">${icon("truck")}</span><div><h3>Envíos nacionales</h3><span>Todo el país</span></div></div>
       <div class="stat"><b>2–3</b><span><strong>días calendario</strong><br>Ciudades principales</span></div>
       <div class="stat"><b>4–6</b><span><strong>días calendario</strong><br>Ciudades aledañas</span></div>
-      <p class="small muted" style="margin:auto 0 0">Sujeto a la coordinación de la entrega.</p></div></div>`;
+      <p class="small muted" style="margin:auto 0 0">Coordinamos la entrega contigo.</p></div></div>`;
 }
 
 function renderCatalog(slug, params) {
@@ -460,7 +460,7 @@ function renderInfo(page) {
     entregas: ["Entregas y envíos", deliveryBlock(deliveryEstimate(new Date()))],
     envios: ["Políticas de envío", deliveryBlock(deliveryEstimate(new Date())) + rich("page_envios")],
     terminos: ["Términos y condiciones", rich("page_terminos")],
-    pqrs: ["PQRS, garantías y devoluciones", rich("page_pqrs") + `<p><a class="btn btn--primary" href="#/contacto">${icon("wa")}Radicar una PQRS</a></p>`],
+    pqrs: ["PQRS, garantías y devoluciones", rich("page_pqrs") + `<p><a class="btn btn--primary" href="#/contacto">${icon("wa")}Envíanos tu PQRS</a></p>`],
     privacidad: ["Privacidad de datos", rich("page_privacidad")],
   };
   pages.politicas = pages.terminos; // enlace antiguo
