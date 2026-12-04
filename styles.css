@@ -119,33 +119,26 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
 
 /* hero */
 .hero{background:var(--ivory)}
-.hero__in{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-top:28px;padding-bottom:40px}
+.hero__in{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding-bottom:40px}
+.hero__text{box-sizing:border-box;display:grid;gap:24px;width:100%;max-width:1440px;margin:0 auto;padding-inline:var(--gut)}
 .hero h1{font-size:clamp(2.6rem,7vw,6rem);line-height:.98;letter-spacing:-.02em}
 .hero p{font-size:clamp(1rem,1.4vw,1.125rem);color:var(--ink-2);max-width:500px;margin:0}
 .hero__cta{display:flex;gap:12px;flex-wrap:wrap}
 .hero .eyebrow{justify-self:start;background:var(--red);color:#fff;border-radius:99px;padding:6px 14px;font-weight:600}
-/* Composición del hero (una diapositiva por categoría): foto grande con etiqueta y dos fotos pequeñas apiladas a la derecha. */
-.hero__art{position:relative;aspect-ratio:1.05}
+/* Carrusel del hero: foto grupal por categoría a todo el ancho, con etiqueta; en móvil, alta (90% de la pantalla). */
+.hero__art{position:relative;aspect-ratio:16/9}
 .hero__slide{position:absolute;inset:0;opacity:0;transition:opacity .8s var(--ease)}
 .hero__slide[aria-current]{opacity:1;z-index:1}
-.hero__main,.hero__side{position:absolute;overflow:hidden;background:var(--card);box-shadow:0 24px 48px -24px rgba(43,29,26,.3)}
-.hero__main{left:0;top:6%;bottom:0;width:70%;border-radius:28px}
-.hero__side{right:0;width:40%;height:47%;border-radius:22px;z-index:1}
-.hero__side--0{top:0}.hero__side--1{bottom:0}
-/* mismo acercamiento que las tarjetas: oculta el marco blanco/estampado de las fotos */
-.hero__main img,.hero__side img{width:100%;height:100%;object-fit:cover;transform:scale(1.36);transition:transform .5s var(--ease)}
-.hero__main:hover img,.hero__side:hover img{transform:scale(1.42)}
-/* las fotos pequeñas tapan el 30% derecho de la grande (70% + 40% > 100%): la etiqueta cabe en el 85% visible */
-.hero__tag{position:absolute;left:16px;bottom:16px;max-width:calc(85% - 32px);display:grid;gap:2px;background:var(--card);border-radius:14px;padding:10px 16px;box-shadow:0 8px 24px -12px rgba(43,29,26,.35);font-size:14px;font-weight:600;color:var(--ink)}
-.hero__tag span{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-height:1.3}
-.hero__tag small{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
-.hero__tag b{color:var(--red);font-size:16px;font-variant-numeric:tabular-nums}
-@media (max-width:479px){.hero__main{border-radius:20px}.hero__side{border-radius:16px}.hero__tag{left:10px;bottom:10px;max-width:calc(85% - 20px);padding:8px 12px;font-size:12px}.hero__tag b{font-size:14px}}
+.hero__banner{position:relative;display:block;height:100%}
+.hero__banner img{display:block;width:100%;height:100%;object-fit:cover}
+.hero__tag{position:absolute;left:var(--gut);bottom:24px;max-width:calc(100% - 2*var(--gut));display:grid;gap:6px;background:var(--card);border-radius:20px;padding:22px 32px;box-shadow:0 8px 24px -12px rgba(43,29,26,.35);font-size:24px;font-weight:600;line-height:1.3;color:var(--ink)}
+.hero__tag small{font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.hero__tag b{color:var(--red);font-size:30px;font-variant-numeric:tabular-nums}
+@media (max-width:767px){.hero__art{aspect-ratio:auto;height:calc(90vh - var(--hh,70px));height:calc(90svh - var(--hh,70px))}.hero__tag{bottom:10px;gap:2px;padding:10px 16px;border-radius:14px;font-size:15px}.hero__tag small{font-size:11px}.hero__tag b{font-size:19px}}
 .hero__dots{display:flex;justify-content:center;gap:4px;margin-top:10px}
 .hero__dots button{width:28px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .hero__dots button::before{content:"";width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s var(--ease),background-color .3s}
 .hero__dots button[aria-pressed="true"]::before{width:22px;background:var(--ink)}
-@media (min-width:1024px){.hero__in{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:64px;padding-top:72px;padding-bottom:72px}}
 
 /* sections */
 .section{padding-top:56px;padding-bottom:56px}
@@ -344,13 +337,6 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 .hero h1 .w{display:inline-block}
 .hero--enter h1 .w{animation:rise .9s var(--ease) both;animation-delay:calc(var(--i) * 70ms + 120ms)}
 /* hero: inclinación con el mouse y paralaje de fotos pequeñas y etiqueta */
-.hero__art{transform:perspective(1400px) rotateX(calc(var(--py,0) * -5deg)) rotateY(calc(var(--px,0) * 7deg));transition:transform .7s var(--ease)}
-.hero__side{transform:translate(calc(var(--px,0) * 18px),calc(var(--py,0) * 18px));transition:transform .7s var(--ease),translate .9s var(--ease)}
-.hero__tag{transform:translate(calc(var(--px,0) * -12px),calc(var(--py,0) * -10px));transition:transform .7s var(--ease),translate .7s var(--ease) .25s,opacity .5s var(--ease) .25s}
-.hero__slide:not([aria-current]) .hero__side{translate:0 16px}
-.hero__slide:not([aria-current]) .hero__tag{opacity:0;translate:0 12px;transition-delay:0s}
-.hero__slide .hero__main img{transition:transform 1.2s var(--ease)}
-.hero__slide:not([aria-current]) .hero__main img{transform:scale(1.44)}
 /* header, menú y botones */
 .header{transition:box-shadow .3s var(--ease)}
 .header.scrolled{box-shadow:0 12px 30px -22px rgba(43,29,26,.45)}
@@ -412,36 +398,3 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* catálogo en escritorio: buscador y orden arriba, todos los filtros visibles debajo */
 @media (min-width:1024px){.toolbar{position:static}.toolbar .search{flex:0 1 360px;min-width:180px;margin-right:auto}.toolbar .scroller{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible}}
-
-/* Prueba A/B del header: ?header=1 o ?header=2. El diseño ancho es de escritorio; en móvil solo la 2 cambia el orden */
-html[data-header="2"] .hero__fig{order:-1}
-@media (min-width:1024px){
-  html[data-header] .hero__in{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px;padding-bottom:56px}
-  html[data-header] .hero__fig{order:-1}
-  html[data-header] .hero__art{aspect-ratio:2.2;transform:none}
-  html[data-header] .hero__in>div{gap:20px}
-  html[data-header] .hero h1{font-size:clamp(3rem,5.5vw,5.1rem)}
-  html[data-header] .hero p{max-width:none}
-  html[data-header] .hero__main{top:0}
-  /* las fotos traen un marco de huellas: se recorta y se amplía el producto sin cortarlo a lo ancho */
-  html[data-header] .hero__main,html[data-header] .hero__side{display:flex;justify-content:center}
-  html[data-header] .hero__main img,html[data-header] .hero__side img{width:auto;max-width:100%;aspect-ratio:1;clip-path:inset(13.5%);transform:scale(1.34)}
-  html[data-header="1"] .hero__main{width:66%}
-  html[data-header="1"] .hero__side{width:32%;height:calc(50% - 8px)}
-  html[data-header="2"] .hero__art{aspect-ratio:2}
-  html[data-header="2"] .hero__main{width:calc(50% - 8px)}
-  html[data-header="2"] .hero__side{width:calc(50% - 8px);height:calc(50% - 8px)}
-}
-/* Header 3: solo la foto grupal de cada colección (16:9) y el texto debajo, en todos los anchos */
-html[data-header="3"] .hero__fig{order:-1}
-html[data-header="3"] .hero__art{aspect-ratio:16/9;transform:none}
-html[data-header="3"] .hero__in{max-width:none;padding:0 0 40px}
-html[data-header="3"] .hero__in>div{box-sizing:border-box;width:100%;max-width:1440px;margin:0 auto;padding-inline:var(--gut)}
-.hero__banner{position:relative;display:block;height:100%}
-.hero__banner img{display:block;width:100%;height:100%;object-fit:cover}
-.hero__banner .hero__tag{left:var(--gut)}
-.hero__banner .hero__tag{bottom:24px;gap:6px;max-width:calc(100% - 2*var(--gut));padding:22px 32px;border-radius:20px;font-size:24px}
-.hero__banner .hero__tag small{font-size:14px}
-.hero__banner .hero__tag b{font-size:30px}
-@media (max-width:767px){.hero__banner .hero__tag{bottom:10px;gap:2px;padding:10px 16px;border-radius:14px;font-size:15px}.hero__banner .hero__tag small{font-size:11px}.hero__banner .hero__tag b{font-size:19px}}
-@media (max-width:767px){html[data-header="3"] .hero__art{aspect-ratio:auto;height:calc(90vh - var(--hh,70px));height:calc(90svh - var(--hh,70px))}}

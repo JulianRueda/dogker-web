@@ -14,7 +14,6 @@ export const CONTENT = [
   ["Banner principal", "hero_cta_primary_link", "Botón rojo: enlace", "#/c/peluches"],
   ["Banner principal", "hero_cta_secondary_text", "Botón blanco: texto", "Arena de tofu"],
   ["Banner principal", "hero_cta_secondary_link", "Botón blanco: enlace", "#/p/arena-ecologica-de-tofu"],
-  ["Banner principal", "hero_product_ref", "Producto de la foto grande (Ref. del producto)", "peluche-dispensador-perezoso"],
 
   ["Secciones de inicio", "categories_title", "Título de categorías", "Explora por categoría"],
   ["Secciones de inicio", "featured_eyebrow", "Destacados: texto pequeño", "Colección nueva"],

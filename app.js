@@ -1,9 +1,9 @@
 /* Dögker — tienda: catálogo, fichas, Mi pedido y salida a WhatsApp. Datos y textos vienen de Supabase. */
 import "./logic.js";
 import { db as supabase } from "./src/db.js";
-import { fetchCatalog, HERO_SLIDES } from "./src/catalog.js";
+import { fetchCatalog, HERO_BANNERS } from "./src/catalog.js";
 import { DEFAULTS } from "./content-defaults.js";
-import { revealAll, tilt, flyToCart, pop, fade } from "./fx.js";
+import { revealAll, flyToCart, pop, fade } from "./fx.js";
 
 const DK = window.DK;
 const { pic, slugify, cop, splitName, mergeSizes, sizeRank, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage } = DK;
@@ -36,10 +36,6 @@ function socials() {
   ].filter(Boolean);
 }
 paintStatic();
-// Prueba de headers: ?header=1, 2 o 3 (sin el parámetro, el actual)
-const headerTest = new URLSearchParams(location.search).get("header");
-if (["1", "2", "3"].includes(headerTest)) document.documentElement.dataset.header = headerTest;
-
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado: el pedido vive solo en memoria */ } },
@@ -167,40 +163,26 @@ let scrollT; addEventListener("scroll", () => { clearTimeout(scrollT); scrollT =
 function renderHome() {
   document.title = "Dögker · Productos premium para tu mascota";
   const feat = P.filter((p) => p.featured);
-  const hero = BY[t("hero_product_ref")] || feat[0] || P[0];
-  // Carrusel del hero: una diapositiva por colección (grande + 2 pequeñas); el texto queda fijo.
-  // Primero los disponibles; si la colección tiene menos de 3 productos (Arena) se completa con las otras fotos del primero.
-  const slides = HERO_SLIDES.map(([label, col]) => {
-    const rank = (p) => (p === hero ? 0 : 1) + (p._estado === "agotado" ? 2 : 0);
-    const list = groupsFirst(P.filter((p) => p._col === col)).sort((a, b) => rank(a) - rank(b));
-    const items = list.slice(0, 3).map((p) => ({ p, img: p.imagen }));
-    for (const img of list[0]?.imagenes.slice(1) || []) if (items.length < 3) items.push({ p: list[0], img });
-    return { label, items };
-  }).filter((s) => s.items.length);
-  const heroImg = ({ p, img }, big, eager) => `<img src="${esc(pic(img, !big))}" ${big ? `${srcset(img)} sizes="(min-width:1024px) 30vw, 70vw"` : ""} alt="${esc(p.nombre)}" width="1080" height="1080" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
-  // Header 3: una foto grupal por colección, enlazada a su categoría.
-  const banners = headerTest === "3" ? [["Peluches Dispensador", "hero-peluches-dispensador"], ["Peluches Alargados", "hero-peluches-alargados"]].map(([col, file], i) => {
+  // Hero: una foto grupal por colección, enlazada a su categoría, y el texto fijo debajo.
+  const banners = HERO_BANNERS.map(([col, src], i) => {
     const d = DEPTS.find((x) => x.cols.includes(col));
     const price = priceLabel({ variants: P.filter((p) => p._col === col).flatMap((p) => p.variants) });
-    return { label: col, html: `<a class="hero__banner" href="#/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="/assets/${file}.webp" alt="${col}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
-  }) : null;
-  const heroSlides = banners || slides.map(({ label, items: [m, ...side] }, i) => ({ label, html: `
-        <a class="hero__main" href="#/p/${m.p.id}">${heroImg(m, true, !i)}<span class="hero__tag"><small>${esc(label)}</small><span>${esc(m.p.nombre)}</span><b>${priceLabel(m.p)}</b></span></a>
-        ${side.map((x, k) => `<a class="hero__side hero__side--${k}" href="#/p/${x.p.id}">${heroImg(x, false, false)}</a>`).join("")}` }));
+    return { label: col, html: `<a class="hero__banner" href="#/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="${src}" alt="${esc(col)}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
+  });
   const arena = BY[t("arena_product_ref")];
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
   const d = deliveryEstimate(new Date());
   main.innerHTML = `
-  <section class="hero${homeShown ? " hero--enter" : ""}"><div class="wrap hero__in">
-    <div class="reveal" style="display:grid;gap:24px;align-content:center">
+  <section class="hero${homeShown ? " hero--enter" : ""}"><div class="hero__in">
+    <figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
+      <div class="hero__art">${banners.map(({ html }, i) => `<div class="hero__slide" ${i ? 'aria-hidden="true" inert' : 'aria-current="true"'}>${html}</div>`).join("")}</div>
+      <div class="hero__dots" role="group" aria-label="Elegir colección">${banners.map(({ label }, i) => `<button data-slide="${i}" aria-label="${esc(label)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>
+    <div class="reveal hero__text">
       <span class="eyebrow">${esc(t("hero_eyebrow"))}</span>
       <h1>${esc(t("hero_title")).split(" ").map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(" ")}</h1>
       <p>${esc(t("hero_subtitle"))}</p>
       <div class="hero__cta"><a class="btn btn--primary" href="${esc(t("hero_cta_primary_link"))}">${esc(t("hero_cta_primary_text"))}</a><a class="btn btn--secondary" href="${esc(t("hero_cta_secondary_link"))}">${esc(t("hero_cta_secondary_text"))}</a></div>
     </div>
-    ${heroSlides.length ? `<figure class="reveal hero__fig" style="margin:0" aria-roledescription="carrusel" aria-label="Categorías destacadas">
-      <div class="hero__art">${heroSlides.map(({ html }, i) => `<div class="hero__slide" ${i ? 'aria-hidden="true" inert' : 'aria-current="true"'}>${html}</div>`).join("")}</div>
-      <div class="hero__dots" role="group" aria-label="Elegir colección">${heroSlides.map(({ label }, i) => `<button data-slide="${i}" aria-label="${esc(label)}" aria-pressed="${!i}"></button>`).join("")}</div></figure>` : ""}
     </div></section>
 
   <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="#/c/todo">Ver todo${icon("arrow")}</a></div>
@@ -227,7 +209,6 @@ function renderHome() {
   </section>`;
   startCatSlider();
   startHeroSlider();
-  tilt($(".hero__art"));
   homeShown = true;
 }
 // En la primera carga el hero aparece de una vez (Speed Index); la entrada animada queda para cuando se vuelve al inicio.

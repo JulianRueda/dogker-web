@@ -1,12 +1,10 @@
 import { defineConfig, loadEnv } from "vite";
 import { resolve } from "node:path";
 import { PostgrestClient } from "@supabase/postgrest-js";
-import { fetchCatalog, heroImage } from "./src/catalog.js";
-import { DEFAULTS } from "./content-defaults.js";
-import "./logic.js"; // globalThis.DK.pic: mismas URLs de fotos que la tienda
+import { fetchCatalog, HERO_BANNERS } from "./src/catalog.js";
 
 // Al compilar, incrusta el catálogo en index.html (<script id="seed">): la tienda pinta sin esperar a Supabase y después
-// confirma con la consulta en vivo. También precarga la foto grande del hero (LCP). Si Supabase no responde, la
+// confirma con la consulta en vivo. También precarga la primera foto del hero (LCP). Si Supabase no responde, la
 // compilación sigue sin la copia (la tienda la consulta como antes).
 function seedCatalog() {
   let env;
@@ -20,9 +18,8 @@ function seedCatalog() {
         const db = new PostgrestClient(`${env.VITE_SUPABASE_URL}/rest/v1`, { headers: { apikey: env.VITE_SUPABASE_ANON_KEY } });
         const data = await fetchCatalog(db);
         const json = JSON.stringify(data).replace(/</g, "\\u003c"); // nada de "</script>" dentro del JSON
-        const img = heroImage(data, DEFAULTS); const { pic } = globalThis.DK;
-        // mismos src/srcset/sizes que el <img> del hero en app.js, para que el navegador reutilice la descarga
-        const preload = img ? `<link rel="preload" as="image" href="${pic(img)}" imagesrcset="${pic(img, 1)} 540w, ${pic(img)} 1080w" imagesizes="(min-width:1024px) 30vw, 70vw" fetchpriority="high">\n` : "";
+        const preload = `<link rel="preload" as="image" href="${HERO_BANNERS[0][1]}" fetchpriority="high">
+`;
         return html.replace("</head>", `${preload}</head>`).replace("</body>", `<script type="application/json" id="seed">${json}</script>\n</body>`);
       } catch (e) {
         this.warn?.(`Catálogo no incrustado: ${e.message}`);
