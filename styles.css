@@ -413,7 +413,8 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
 /* catálogo en escritorio: buscador y orden arriba, todos los filtros visibles debajo */
 @media (min-width:1024px){.toolbar{position:static}.toolbar .search{flex:0 1 360px;min-width:180px;margin-right:auto}.toolbar .scroller{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible}}
 
-/* Prueba A/B del header: ?header=1 o ?header=2 (solo escritorio; en móvil y tablet queda como el actual) */
+/* Prueba A/B del header: ?header=1 o ?header=2. El diseño ancho es de escritorio; en móvil solo la 2 cambia el orden */
+html[data-header="2"] .hero__fig{order:-1}
 @media (min-width:1024px){
   html[data-header] .hero__in{grid-template-columns:minmax(0,1fr);gap:32px;padding-top:32px;padding-bottom:56px}
   html[data-header] .hero__fig{order:-1}
