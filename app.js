@@ -37,6 +37,7 @@ function socials() {
 }
 paintStatic();
 if (location.hash.startsWith("#/")) history.replaceState(null, "", location.hash.slice(1)); // enlaces viejos (/#/p/...) pasan a la URL normal
+if (location.pathname.startsWith("/c/")) history.replaceState(null, "", "/catalogo/" + location.pathname.slice(3) + location.search); // enlaces viejos /c/... (también los que venían con #)
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* modo privado: el pedido vive solo en memoria */ } },
@@ -92,11 +93,11 @@ function applyCatalog({ cats, prods, txt }) {
   P.forEach((p) => { BY[p.id] = p; (GROUPS[groupKey(p)] ||= []).push(p); });
   $("#mainNav").innerHTML = `<a href="/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
-      <div class="dd__menu" id="prodMenu"><a href="/c/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="/c/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
+      <div class="dd__menu" id="prodMenu"><a href="/catalogo/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="/catalogo/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
     <a href="/dogker-en-casa">Dogker en Casa</a>
     <a href="/contacto">Contáctanos</a>`;
   $("#prodBtn").onclick = (e) => { e.stopPropagation(); const b = $("#prodBtn"); const o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.parentElement.classList.toggle("open", o); };
-  $("#footCats").innerHTML = DEPTS.map((d) => `<li><a href="/c/${d.slug}">${esc(d.name)}</a></li>`).join("");
+  $("#footCats").innerHTML = DEPTS.map((d) => `<li><a href="/catalogo/${d.slug}">${esc(d.name)}</a></li>`).join("");
 }
 
 /* ---------- precios ---------- */
@@ -112,7 +113,7 @@ function priceLabel(p) {
 }
 
 /* ---------- helpers ---------- */
-const hrefOf = (k) => esc(t(k).replace(/^#\//, "/")); // enlaces editables guardados con el formato viejo (#/c/...)
+const hrefOf = (k) => esc(t(k).replace(/^#?\/c\//, "/catalogo/").replace(/^#\//, "/")); // enlaces editables guardados con el formato viejo (#/c/...)
 const srcset = (u) => (pic(u, 1) !== u ? `srcset="${esc(pic(u, 1))} 540w, ${esc(pic(u))} 1080w"` : ""); // solo fotos propias tienen miniatura
 const groupKey = (p) => p._col + "|" + p._base.toLowerCase(); // el panel mezcla "Doble Altura" y "doble altura"
 const groupOf = (p) => GROUPS[groupKey(p)] || [p];
@@ -142,9 +143,9 @@ function route(keepScroll) { // keepScroll: repintado con datos nuevos, sin move
   const seg = location.pathname.split("/").filter(Boolean);
   const here = "/" + seg.slice(0, 2).join("/");
   document.querySelectorAll(".nav a").forEach((a) => { if (a.getAttribute("href") === here) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  $("#prodBtn")?.classList.toggle("on", seg[0] === "c" || seg[0] === "p");
+  $("#prodBtn")?.classList.toggle("on", seg[0] === "catalogo" || seg[0] === "p");
   closeMenus();
-  if (seg[0] === "c") renderCatalog(seg[1] || "todo", params);
+  if (seg[0] === "catalogo") renderCatalog(seg[1] || "todo", params);
   else if (seg[0] === "p" && BY[seg[1]]) renderProduct(BY[seg[1]]);
   else if (seg[0] === "buscar") renderCatalog("todo", params);
   else if (seg[0] === "info") renderInfo(seg[1]);
@@ -172,7 +173,7 @@ function renderHome() {
   const banners = HERO_BANNERS.map(([col, src], i) => {
     const d = DEPTS.find((x) => x.cols.includes(col));
     const price = priceLabel({ variants: P.filter((p) => p._col === col).flatMap((p) => p.variants) });
-    return { label: col, html: `<a class="hero__banner" href="/c/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="${src}" alt="${esc(col)}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
+    return { label: col, html: `<a class="hero__banner" href="/catalogo/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="${src}" alt="${esc(col)}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
   });
   const arena = BY[t("arena_product_ref")];
   const paseo = groupsFirst(P.filter((p) => p._dept?.slug === "paseo")).slice(0, 4);
@@ -190,7 +191,7 @@ function renderHome() {
     </div>
     </div></section>
 
-  <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="/c/todo">Ver todo${icon("arrow")}</a></div>
+  <section class="section section--tight wrap"><div class="section__head"><h2>${esc(t("categories_title"))}</h2><a class="more" href="/catalogo/todo">Ver todo${icon("arrow")}</a></div>
     ${catSlider()}</section>
 
   ${feat.length ? `<section class="section wrap" style="padding-top:40px"><div class="section__head"><div><div class="eyebrow">${esc(t("featured_eyebrow"))}</div><h2>${esc(t("featured_title"))}</h2></div>
@@ -205,7 +206,7 @@ function renderHome() {
       <div style="display:flex;gap:20px;align-items:center;flex-wrap:wrap"><span class="price">${priceLabel(arena)}</span><a class="btn btn--ivory" href="/p/${arena.id}">${esc(t("arena_cta"))}</a></div>
       <p class="small" style="opacity:.85;margin-top:16px">${esc(t("arena_note"))}</p></div></div></section>` : ""}
 
-  ${paseo.length ? `<section class="section wrap"><div class="section__head"><h2>${esc(t("paseo_title"))}</h2><a class="more" href="/c/paseo">Ver paseo${icon("arrow")}</a></div>
+  ${paseo.length ? `<section class="section wrap"><div class="section__head"><h2>${esc(t("paseo_title"))}</h2><a class="more" href="/catalogo/paseo">Ver paseo${icon("arrow")}</a></div>
     <div class="grid">${paseo.map(card).join("")}</div></section>` : ""}
 
   <section class="section wrap" id="como-pedir"><div class="section__head"><h2>${esc(t("steps_title"))}</h2></div>
@@ -221,8 +222,8 @@ let homeShown = false;
 
 // Todas las categorías (menú + colecciones con productos) en una cinta infinita: la lista va dos veces y se desplaza -50%.
 function catSlider() {
-  const items = DEPTS.flatMap((d) => [{ name: d.name, href: `/c/${d.slug}`, img: d.image },
-    ...d.cols.map((c) => { const p = P.find((x) => x._col === c); return p && c !== d.name && { name: c.replace(/^Peluches /, ""), href: `/c/${d.slug}?col=${slugify(c)}`, img: p.imagen }; }).filter(Boolean)]);
+  const items = DEPTS.flatMap((d) => [{ name: d.name, href: `/catalogo/${d.slug}`, img: d.image },
+    ...d.cols.map((c) => { const p = P.find((x) => x._col === c); return p && c !== d.name && { name: c.replace(/^Peluches /, ""), href: `/catalogo/${d.slug}?col=${slugify(c)}`, img: p.imagen }; }).filter(Boolean)]);
   const html = (hidden) => items.map((x) => `<a href="${x.href}" ${hidden ? 'aria-hidden="true" tabindex="-1"' : ""}><div class="disc">${x.img ? `<img loading="lazy" decoding="async" src="${esc(pic(x.img, 1))}" alt="" width="96" height="96">` : ""}</div>${esc(x.name)}</a>`).join("");
   return `<div class="cats-wrap"><button class="cats-nav cats-nav--prev" data-cats="-1" aria-label="Categorías anteriores">${icon("chev")}</button>
     <div class="cats-slider" id="catsSlider" role="region" aria-label="Categorías"><div class="cats">${html(false)}${html(true)}</div></div>
@@ -331,7 +332,7 @@ function renderCatalog(slug, params) {
   const items = groupsFirst(list);
   const title = q ? `Resultados para “${esc(q)}”` : dept ? esc(dept.name) : "Todo el catálogo";
   document.title = `${q ? "Buscar" : dept ? dept.name : "Catálogo"} · Dögker`;
-  const link = (o) => { const p = new URLSearchParams({ ...(q && { q }), ...(o.col ?? col ? { col: o.col ?? col } : {}), ...((o.orden ?? orden) !== "destacados" && { orden: o.orden ?? orden }) }); return `/${q && !dept ? "buscar" : "c/" + slug}${p.toString() ? "?" + p : ""}`; };
+  const link = (o) => { const p = new URLSearchParams({ ...(q && { q }), ...(o.col ?? col ? { col: o.col ?? col } : {}), ...((o.orden ?? orden) !== "destacados" && { orden: o.orden ?? orden }) }); return `/${q && !dept ? "buscar" : "catalogo/" + slug}${p.toString() ? "?" + p : ""}`; };
   main.innerHTML = `
   <div class="wrap"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a>${icon("chev")}<span>${title}</span></nav>
     <div class="section__head" style="margin-bottom:20px"><div><h1 style="font-size:clamp(2.4rem,5vw,4rem)">${title}</h1>
@@ -351,7 +352,7 @@ function renderCatalog(slug, params) {
     : `<div class="empty"><h2>No encontramos productos</h2><p class="muted">Prueba con otra palabra o escríbenos y te ayudamos a encontrarlo.</p><a class="btn btn--primary" href="https://wa.me/${DK.WA_NUMBER}" target="_blank" rel="noopener">${icon("wa")}Preguntar por WhatsApp</a></div>`}</div>`;
   const sel = $("#orden"); sel.value = orden; sel.onchange = () => nav(link({ orden: sel.value }));
   $("#q").value = q || "";
-  $("#searchForm").onsubmit = (e) => { e.preventDefault(); const v = $("#q").value.trim(); nav(v ? "/buscar?q=" + encodeURIComponent(v) : "/c/todo"); };
+  $("#searchForm").onsubmit = (e) => { e.preventDefault(); const v = $("#q").value.trim(); nav(v ? "/buscar?q=" + encodeURIComponent(v) : "/catalogo/todo"); };
 }
 
 // Galería de la ficha: flechas, teclado (← →) y deslizar con el dedo, también con la foto ampliada.
@@ -372,7 +373,7 @@ function renderProduct(p) {
   document.title = `${p.nombre} · Dögker`;
   const d = deliveryEstimate(new Date());
   main.innerHTML = `
-  <div class="wrap"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a>${icon("chev")}${p._dept ? `<a href="/c/${p._dept.slug}">${esc(p._dept.name)}</a>${icon("chev")}` : ""}<a href="/c/${p._dept?.slug || "todo"}?col=${slugify(p._col)}">${esc(p._col)}</a></nav>
+  <div class="wrap"><nav class="crumbs" aria-label="Ruta"><a href="/">Inicio</a>${icon("chev")}${p._dept ? `<a href="/catalogo/${p._dept.slug}">${esc(p._dept.name)}</a>${icon("chev")}` : ""}<a href="/catalogo/${p._dept?.slug || "todo"}?col=${slugify(p._col)}">${esc(p._col)}</a></nav>
   <div class="pdp">
     <div class="pdp__gallery">
       <div class="pdp__main"><img id="mainImg" src="${esc(pic(p.imagen))}" ${srcset(p.imagen)} sizes="(min-width:1024px) 55vw, 100vw" alt="${esc(p.nombre)}" width="1080" height="1080">

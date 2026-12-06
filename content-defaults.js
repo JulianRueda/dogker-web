@@ -11,7 +11,7 @@ export const CONTENT = [
   ["Banner principal", "hero_title", "Título principal del banner", "¿Y si tu mascota pudiera escoger?"],
   ["Banner principal", "hero_subtitle", "Subtítulo del banner", "Productos premium para el juego, el paseo y el cuidado de tu mascota. Calidad en cada detalle y atención cercana en cada pedido."],
   ["Banner principal", "hero_cta_primary_text", "Botón rojo: texto", "Ver la colección"],
-  ["Banner principal", "hero_cta_primary_link", "Botón rojo: enlace", "/c/peluches"],
+  ["Banner principal", "hero_cta_primary_link", "Botón rojo: enlace", "/catalogo/peluches"],
   ["Banner principal", "hero_cta_secondary_text", "Botón blanco: texto", "Arena de tofu"],
   ["Banner principal", "hero_cta_secondary_link", "Botón blanco: enlace", "/p/arena-ecologica-de-tofu"],
 
@@ -19,7 +19,7 @@ export const CONTENT = [
   ["Secciones de inicio", "featured_eyebrow", "Destacados: texto pequeño", "Colección nueva"],
   ["Secciones de inicio", "featured_title", "Destacados: título (muestra los productos marcados como «Destacado»)", "Peluches con dispensador de premios"],
   ["Secciones de inicio", "featured_button_text", "Destacados: texto del botón", "Ver la colección"],
-  ["Secciones de inicio", "featured_button_link", "Destacados: enlace del botón", "/c/peluches?col=peluches-dispensador"],
+  ["Secciones de inicio", "featured_button_link", "Destacados: enlace del botón", "/catalogo/peluches?col=peluches-dispensador"],
   ["Secciones de inicio", "paseo_title", "Título de la sección de paseo", "Para el paseo"],
 
   ["Bloque rojo (arena)", "arena_product_ref", "Producto del bloque (Ref. del producto)", "arena-ecologica-de-tofu"],
