@@ -44,7 +44,7 @@ function render() {
   document.title = `${id ? prod.name || "Producto" : "Nuevo producto"} · Panel Dögker`;
   app.innerHTML = `
     <a href="/admin/productos/" class="abtn abtn--ghost" style="margin-left:-12px">${icon("left")}Productos</a>
-    <div class="ahead"><div><h1>${id ? esc(prod.name) : "Nuevo producto"}</h1>${prod.slug ? `<p class="muted">Ref. ${esc(prod.slug)} · <a href="/#/p/${esc(prod.slug)}" target="_blank" rel="noopener">ver en la tienda</a></p>` : ""}</div></div>
+    <div class="ahead"><div><h1>${id ? esc(prod.name) : "Nuevo producto"}</h1>${prod.slug ? `<p class="muted">Ref. ${esc(prod.slug)} · <a href="/p/${esc(prod.slug)}" target="_blank" rel="noopener">ver en la tienda</a></p>` : ""}</div></div>
 
     <section class="acard"><h2>Información</h2>
       <label class="field"><span>Nombre del producto *</span><input id="p_base" value="${esc(parts.base)}" maxlength="110" placeholder="Ej. Arnés Honey" required>
