@@ -40,12 +40,13 @@ function planner(root) {
   function renderBlocks() {
     $('blocks').innerHTML = blocks.map((entry, index) => {
       const isNight = entry.service === 'night';
-      return `<section class="block" aria-labelledby="block-title-${index}"><div class="block-head"><h3 id="block-title-${index}">Acompañamiento ${index + 1}</h3>${blocks.length > 1 ? `<button type="button" class="remove-block" data-remove="${index}" aria-label="Quitar acompañamiento ${index + 1}">Quitar</button>` : ''}</div><div class="block-fields"><label class="service-field" for="service-${index}">Modalidad<select id="service-${index}" data-index="${index}" data-field="service">${DogkerPlan.SERVICES.map(service => `<option value="${service.id}"${service.id === entry.service ? ' selected' : ''}>${service.label}</option>`).join('')}</select></label><label for="start-${index}">${isNight ? 'Fecha de entrada' : 'Primera fecha'}<input id="start-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.start)}" data-index="${index}" data-field="start"></label><label for="end-${index}">${isNight ? 'Fecha de salida (7 a. m.)' : 'Última fecha, incluida'}<input id="end-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.end)}" data-index="${index}" data-field="end"></label>${isNight ? '' : `<label for="time-${index}">Hora de inicio<input id="time-${index}" type="time" value="${escape(entry.time)}" data-index="${index}" data-field="time"></label>`}</div><p class="block-note">${isNight ? 'Cada noche va de 7:00 p. m. a 7:00 a. m. La fecha de salida no añade otra noche. Incluye descanso del cuidador.' : entry.service.startsWith('visit') ? 'El tiempo incluye el ingreso y comienza con el aviso en tiempo real desde portería o el punto acordado. Preparamos las autorizaciones en el encuentro gratuito. Puedes pedir una videollamada durante la visita.' : 'Permanencia continua durante las horas elegidas. Los horarios especiales se confirman por WhatsApp.'}</p></section>`;
+      return `<section class="block" aria-labelledby="block-title-${index}"><div class="block-head"><h3 id="block-title-${index}">Acompañamiento ${index + 1}</h3>${blocks.length > 1 ? `<button type="button" class="remove-block" data-remove="${index}" aria-label="Quitar acompañamiento ${index + 1}">Quitar</button>` : ''}</div><div class="block-fields"><label class="service-field" for="service-${index}">Modalidad<select id="service-${index}" data-index="${index}" data-field="service">${DogkerPlan.SERVICES.map(service => `<option value="${service.id}"${service.id === entry.service ? ' selected' : ''}>${service.label}</option>`).join('')}</select></label><label for="start-${index}">${isNight ? 'Fecha de entrada' : 'Primera fecha'}<input id="start-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.start)}" data-index="${index}" data-field="start"></label><label for="end-${index}">${isNight ? 'Fecha de salida (7 a. m.)' : 'Última fecha, incluida'}<input id="end-${index}" type="date" min="${isoDay(0)}" max="2030-12-31" value="${escape(entry.end)}" data-index="${index}" data-field="end"></label>${isNight ? '' : `<label for="time-${index}">Hora de inicio<input id="time-${index}" type="time" value="${escape(entry.time)}" data-index="${index}" data-field="time"></label>`}</div><p class="block-note">${isNight ? 'Cada noche va de 7:00 p. m. a 7:00 a. m. La fecha de salida no añade otra noche. Incluye descanso del cuidador.' : 'El tiempo incluye el ingreso y comienza con el aviso en tiempo real desde portería o el punto acordado. Máximo 2 visitas al día. Puedes pedir una videollamada durante la visita.'}</p></section>`;
     }).join('');
     updateQuote();
   }
   function updateQuote() {
     latest = DogkerPlan.calculate(blocks);
+    if (blocks.some(b => b.start && b.start < isoDay(0))) latest = { ...latest, valid: false, errors: [...latest.errors, 'Elige fechas a partir de hoy.'] };
     $('plan-error').hidden = latest.valid;
     $('plan-error').textContent = latest.errors.join(' ');
     $('review-button').disabled = !latest.valid;
@@ -55,7 +56,7 @@ function planner(root) {
       const name = document.createElement('span');
       name.textContent = line.count + ' × ' + line.service.label.toLowerCase();
       const detail = document.createElement('small');
-      detail.textContent = money(line.rate) + ' cada una' + (line.discounted ? ' · tarifa recurrente' : '');
+      detail.textContent = money(line.rate) + ' cada una';
       name.append(detail);
       const value = document.createElement('strong'); value.textContent = money(line.subtotal);
       row.append(name, value); $('quote-lines').append(row);
@@ -67,7 +68,7 @@ function planner(root) {
   }
   function selectTemplate(template) {
     if (template === 'visit') blocks = [block()];
-    if (template === 'afternoon') blocks = [block('hours3', first, first, '14:00')];
+    if (template === 'afternoon') blocks = [block('visit120', first, first, '14:00')];
     if (template === 'twice') blocks = [block('visit60', first, isoDay(7), '09:00'), block('visit60', first, isoDay(7), '16:00')];
     if (template === 'nights') blocks = [block('night', first, isoDay(26), '19:00')];
     if (template === 'combined') blocks = [block('night', first, isoDay(8), '19:00'), block('visit60', first, isoDay(7), '12:00')];
@@ -79,12 +80,15 @@ function planner(root) {
     const target = event.target;
     if (!target.dataset.field) return;
     const entry = blocks[Number(target.dataset.index)];
+    const was = entry.service;
     entry[target.dataset.field] = target.value;
     if (target.dataset.field === 'service') {
       if (entry.service === 'night' && DogkerPlan.dateValue(entry.end) <= DogkerPlan.dateValue(entry.start)) {
         const next = new Date(DogkerPlan.dateValue(entry.start) + 86400000);
         entry.end = next.toISOString().slice(0, 10);
       }
+      // al dejar de ser noche, la fecha de salida no cuenta como un día más
+      if (was === 'night' && entry.service !== 'night' && entry.end > entry.start) entry.end = new Date(DogkerPlan.dateValue(entry.end) - 86400000).toISOString().slice(0, 10);
       renderBlocks();
     } else updateQuote();
   });
@@ -94,7 +98,14 @@ function planner(root) {
   });
   $('add-block').addEventListener('click', () => {
     if (blocks.length >= 10) { $('plan-error').hidden = false; $('plan-error').textContent = 'Puedes añadir hasta 10 bloques. Podemos revisar calendarios más complejos por WhatsApp.'; return; }
-    blocks.push(block('visit60', blocks[0].start, blocks[0].start, '13:00'));
+    // primer hueco libre desde la primera fecha: mañana o tarde, sin cruces ni más de 2 visitas al día
+    let next = block('visit60', blocks[0].start || first);
+    for (let day = DogkerPlan.dateValue(next.start), i = 0; i < 732; i++) {
+      const date = new Date(day + Math.floor(i / 2) * 86400000).toISOString().slice(0, 10);
+      next = block('visit60', date, date, i % 2 ? '16:00' : '10:00');
+      if (DogkerPlan.calculate([...blocks, next]).valid) break;
+    }
+    blocks.push(next);
     renderBlocks();
     $('service-' + (blocks.length - 1)).focus({ preventScroll: true });
   });
@@ -117,7 +128,7 @@ function planner(root) {
     const pet = $('pets').selectedOptions[0].textContent.toLowerCase();
     const many = ['cats', 'custom'].includes($('pets').value);
     const lines = ['Dogker en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a ' + (many ? 'mis peluditos.' : 'mi peludito.'), '', '📍 Ciudad: ' + city, '🏡 Barrio o sector: ' + $('neighborhood').value.trim(), '🐾 Para: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
-    latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : line.service.id.startsWith('hours') ? '☀️' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + (line.count === 1 ? ' servicio × ' : ' servicios × ') + money(line.rate) + ' = ' + money(line.subtotal)); });
+    latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + (line.count === 1 ? ' servicio × ' : ' servicios × ') + money(line.rate) + ' = ' + money(line.subtotal)); });
     lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Entiendo que la cobertura, la disponibilidad y el valor final se confirman por WhatsApp, igual que las fechas especiales y los cuidados adicionales.', '', '📲 Me gustaría recibir avisos, fotos y reportes en tiempo real, y poder pedir una videollamada.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
     const message = lines.join('\n');
     $('review-summary').textContent = message;

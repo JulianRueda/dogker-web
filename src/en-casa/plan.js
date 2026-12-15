@@ -2,11 +2,11 @@
   'use strict';
   const DAY = 86400000;
   const SERVICES = [
-    { id: 'visit60', label: 'Visita de 60 minutos', minutes: 60, price: 65000, recurring: 59000 },
-    { id: 'visit90', label: 'Visita de 90 minutos', minutes: 90, price: 79000 },
-    ...Array.from({ length: 7 }, (_, i) => ({ id: 'hours' + (i + 2), label: 'Compañía de ' + (i + 2) + ' horas', minutes: (i + 2) * 60, price: 95000 + i * 30000 })),
-    { id: 'night', label: 'Noche de 12 horas', minutes: 720, price: 189000, recurring: 179000 }
+    { id: 'visit60', label: 'Visita de 1 hora', minutes: 60, price: 50000 },
+    { id: 'visit120', label: 'Visita de 2 horas', minutes: 120, price: 80000 },
+    { id: 'night', label: 'Noche de 12 horas', minutes: 720, price: 125000 }
   ];
+  const MAX_VISITS = 2; // visitas por día (las noches no cuentan)
   function dateValue(value) {
     if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return NaN;
     const date = new Date(value + 'T00:00:00Z');
@@ -28,7 +28,7 @@
       if (count < 1) { errors.push(service.id === 'night' ? 'La salida de la noche debe ser posterior al día de entrada.' : 'La última fecha no puede ser anterior a la primera.'); return; }
       if (count > 366) { errors.push('Divide los planes de más de un año en períodos menores.'); return; }
       lines.push({ ...block, service, count, index });
-      for (let i = 0; i < count; i++) intervals.push({ start: start + i * DAY + at, end: start + i * DAY + at + service.minutes * 60000, block: index });
+      for (let i = 0; i < count; i++) intervals.push({ day: start + i * DAY, visit: service.id !== 'night', start: start + i * DAY + at, end: start + i * DAY + at + service.minutes * 60000 });
     });
     intervals.sort((a, b) => a.start - b.start);
     let overlapFound = false;
@@ -36,17 +36,16 @@
       if (intervals[i].start < intervals[i - 1].end) { overlapFound = true; break; }
     }
     if (overlapFound) errors.push('Hay horarios que se cruzan. Ajusta las horas o las fechas para no contar dos veces el mismo acompañamiento.');
-    const counts = {};
-    lines.forEach(line => { counts[line.service.id] = (counts[line.service.id] || 0) + line.count; });
+    const perDay = {};
+    if (intervals.some(x => x.visit && (perDay[x.day] = (perDay[x.day] || 0) + 1) > MAX_VISITS)) errors.push('Puedes programar máximo ' + MAX_VISITS + ' visitas al día.');
     let total = 0;
     const priced = lines.map(line => {
-      const discounted = Boolean(line.service.recurring && counts[line.service.id] >= 7);
-      const rate = discounted ? line.service.recurring : line.service.price;
+      const rate = line.service.price;
       const subtotal = rate * line.count;
       total += subtotal;
-      return { ...line, rate, subtotal, discounted };
+      return { ...line, rate, subtotal };
     });
-    return { valid: errors.length === 0, errors, total: errors.length ? 0 : total, lines: priced, counts };
+    return { valid: errors.length === 0, errors, total: errors.length ? 0 : total, lines: priced };
   }
   const api = { SERVICES, calculate, dateValue };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
