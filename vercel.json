@@ -6,6 +6,8 @@
     { "source": "/info/:path*", "destination": "/index.html" },
     { "source": "/buscar", "destination": "/index.html" },
     { "source": "/contacto", "destination": "/index.html" },
+    { "source": "/conocenos", "destination": "/index.html" },
+    { "source": "/conocenos/", "destination": "/index.html" },
     { "source": "/dogker-en-casa", "destination": "/index.html" },
     { "source": "/buscar/", "destination": "/index.html" },
     { "source": "/contacto/", "destination": "/index.html" },
