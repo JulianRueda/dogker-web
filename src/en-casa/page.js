@@ -69,9 +69,7 @@ function planner(root) {
   function selectTemplate(template) {
     if (template === 'visit') blocks = [block()];
     if (template === 'afternoon') blocks = [block('visit120', first, first, '14:00')];
-    if (template === 'twice') blocks = [block('visit60', first, isoDay(7), '09:00'), block('visit60', first, isoDay(7), '16:00')];
-    if (template === 'nights') blocks = [block('night', first, isoDay(26), '19:00')];
-    if (template === 'combined') blocks = [block('night', first, isoDay(8), '19:00'), block('visit60', first, isoDay(7), '12:00')];
+    if (template === 'nights') blocks = [block('night', first, isoDay(2), '19:00')];
     renderBlocks();
     $('tu-plan').scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
