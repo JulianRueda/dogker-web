@@ -2,7 +2,7 @@
 // incrusta en index.html). Solo las columnas que usa la tienda y con orden fijo: así la copia incrustada y la consulta
 // en vivo se pueden comparar texto contra texto.
 // Fotos del hero: [colección, archivo] en este orden. La primera se precarga desde el HTML (LCP).
-export const HERO_BANNERS = [["Peluches Dispensador", "/assets/hero-peluches-dispensador.webp"], ["Peluches Alargados", "/assets/hero-peluches-alargados.webp"]];
+export const HERO_BANNERS = [["Peluches Dispensador", "/assets/hero-peluches-dispensador.webp"], ["Peluches Alargados", "/assets/hero-peluches-alargados.webp"], ["Areneras", "/assets/hero-areneras.webp"]];
 
 export async function fetchCatalog(db) {
   const nested = (q) => q.order("display_order", { referencedTable: "product_images" }).order("display_order", { referencedTable: "product_variants" });

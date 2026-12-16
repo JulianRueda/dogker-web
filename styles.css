@@ -473,3 +473,4 @@ summary::after{content:"+";font-family:var(--sans)} details[open] summary::after
   .cn-essence__in{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:72px;padding-top:112px;padding-bottom:112px}
   .cn-close{padding-top:112px}
 }
+@media (min-width:1024px) and (max-width:1279px){.header__row{padding:0 24px;gap:16px}.nav{gap:18px}} /* 5 enlaces: con los márgenes de 80px se montaban sobre Mi pedido */
