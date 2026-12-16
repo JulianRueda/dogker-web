@@ -97,7 +97,12 @@ function applyCatalog({ cats, prods, txt }) {
     <a href="/dogker-en-casa">Dogker en Casa</a>
     <a href="/conocenos">Conócenos</a>
     <a href="/contacto">Contáctanos</a>`;
-  $("#prodBtn").onclick = (e) => { e.stopPropagation(); const b = $("#prodBtn"); const o = b.getAttribute("aria-expanded") !== "true"; b.setAttribute("aria-expanded", o); b.parentElement.classList.toggle("open", o); };
+  const btn = $("#prodBtn"), dd = btn.parentElement;
+  const setDd = (o) => { btn.setAttribute("aria-expanded", o); dd.classList.toggle("open", o); };
+  const byMouse = (e) => e.pointerType === "mouse" && innerWidth >= 1024; // en móvil y teclado sigue siendo con clic
+  dd.onpointerenter = (e) => byMouse(e) && setDd(true);
+  dd.onpointerleave = (e) => byMouse(e) && setDd(false);
+  btn.onclick = (e) => { e.stopPropagation(); setDd(byMouse(e) || !dd.classList.contains("open")); };
   $("#footCats").innerHTML = DEPTS.map((d) => `<li><a href="/catalogo/${d.slug}">${esc(d.name)}</a></li>`).join("");
 }
 

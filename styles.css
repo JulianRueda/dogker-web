@@ -74,6 +74,7 @@ h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.05;le
   .dd__btn{width:auto}
   .dd__menu{position:absolute;top:calc(100% + 10px);left:-16px;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 18px 40px -16px rgba(43,29,26,.25);z-index:30}
   .dd__menu a{border:0;border-radius:10px;padding:10px 12px}
+  .dd__menu::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:12px} /* puente: el mouse cruza el hueco sin cerrar el menú */
   .dd__menu a:hover{background:var(--ivory-soft)}
 }
 /* páginas legales y contacto */
