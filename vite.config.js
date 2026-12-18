@@ -29,6 +29,25 @@ function seedCatalog() {
   };
 }
 
+// Google Tag Manager (Analytics, píxel de Facebook, etc. se gestionan desde su panel). El ID sale de VITE_GTM_ID
+// (Vercel o .env.local), no del repositorio. Solo la tienda lo lleva: el panel /admin no.
+function gtm() {
+  let id;
+  return {
+    name: "dogker-gtm",
+    apply: "build",
+    configResolved(c) { id = loadEnv(c.mode, c.root, "VITE_").VITE_GTM_ID; },
+    transformIndexHtml(html, ctx) {
+      if (ctx.path !== "/index.html" || !/^GTM-[A-Z0-9]+$/.test(id || "")) return html;
+      const head = `<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${id}');</script>
+`;
+      const body = `<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${id}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+`;
+      return html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n${head}`).replace(/<body([^>]*)>/, `<body$1>\n${body}`);
+    },
+  };
+}
+
 // El CSS de la tienda (~7 KB comprimido) va dentro del HTML: una petición bloqueante menos antes del primer pintado.
 function inlineCss() {
   return {
@@ -50,7 +69,7 @@ function inlineCss() {
 // Sitio multipágina: tienda + panel /admin (cada ruta es un index.html real, sirve en cualquier hosting estático).
 const page = (p) => resolve(import.meta.dirname, p);
 export default defineConfig({
-  plugins: [seedCatalog(), inlineCss()],
+  plugins: [seedCatalog(), gtm(), inlineCss()],
   build: {
     target: "es2022", // el panel usa await de nivel superior
     rollupOptions: {
