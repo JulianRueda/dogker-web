@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from "vite";
 import { resolve } from "node:path";
 import { PostgrestClient } from "@supabase/postgrest-js";
 import { fetchCatalog, HERO_BANNERS } from "./src/catalog.js";
+import "./logic.js"; // deja DK en globalThis (categorías de la tienda)
 
 // Al compilar, incrusta el catálogo en index.html (<script id="seed">): la tienda pinta sin esperar a Supabase y después
 // confirma con la consulta en vivo. También precarga la primera foto del hero (LCP). Si Supabase no responde, la
@@ -25,6 +26,29 @@ function seedCatalog() {
         this.warn?.(`Catálogo no incrustado: ${e.message}`);
         return html;
       }
+    },
+  };
+}
+
+// sitemap.xml con las páginas públicas y cada producto activo. Si Supabase no responde se omite sin romper la compilación
+// (queda el anterior en Search Console, que vuelve a leerlo solo).
+function sitemap() {
+  let env;
+  return {
+    name: "dogker-sitemap",
+    apply: "build",
+    configResolved(c) { env = loadEnv(c.mode, c.root, "VITE_"); },
+    async generateBundle() {
+      if (!env.VITE_SUPABASE_URL || !env.VITE_SUPABASE_ANON_KEY) return;
+      try {
+        const db = new PostgrestClient(`${env.VITE_SUPABASE_URL}/rest/v1`, { headers: { apikey: env.VITE_SUPABASE_ANON_KEY } });
+        const { prods } = await fetchCatalog(db);
+        const site = (env.VITE_SITE_URL || "https://www.dogker.com").replace(/\/$/, "");
+        const paths = ["/", "/catalogo/todo", ...globalThis.DK.DEPTS.map((d) => `/catalogo/${d.slug}`), "/dogker-en-casa", "/conocenos", "/contacto",
+          ...["terminos", "pqrs", "envios", "privacidad"].map((p) => `/info/${p}`), ...prods.map((p) => `/p/${p.slug}`)];
+        const esc = (u) => u.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        this.emitFile({ type: "asset", fileName: "sitemap.xml", source: `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${paths.map((p) => `<url><loc>${esc(site + p)}</loc></url>`).join("\n")}\n</urlset>\n` });
+      } catch (e) { this.warn(`Sitemap no generado: ${e.message}`); }
     },
   };
 }
@@ -69,7 +93,7 @@ function inlineCss() {
 // Sitio multipágina: tienda + panel /admin (cada ruta es un index.html real, sirve en cualquier hosting estático).
 const page = (p) => resolve(import.meta.dirname, p);
 export default defineConfig({
-  plugins: [seedCatalog(), gtm(), inlineCss()],
+  plugins: [seedCatalog(), gtm(), sitemap(), inlineCss()],
   build: {
     target: "es2022", // el panel usa await de nivel superior
     rollupOptions: {
