@@ -1,4 +1,4 @@
-// Portado de la propuesta "Dogker en Casa": mismo comportamiento, dentro de un shadow root para no mezclar estilos con la tienda.
+// Portado de la propuesta "Dögker en Casa": mismo comportamiento, dentro de un shadow root para no mezclar estilos con la tienda.
 import "./plan.js";
 import { revealAll, tilt, magnetic } from "../../fx.js";
 import html from "./page.html?raw";
@@ -125,7 +125,7 @@ function planner(root) {
     const city = $('city').value === 'bogota' ? 'Bogotá' : 'Bucaramanga';
     const pet = $('pets').selectedOptions[0].textContent.toLowerCase();
     const many = ['cats', 'custom'].includes($('pets').value);
-    const lines = ['Dogker en Casa', '', '¡Hola, Dogker! 👋🐾 Quiero consultar disponibilidad para acompañar a ' + (many ? 'mis peluditos.' : 'mi peludito.'), '', '📍 Ciudad: ' + city, '🏡 Barrio o sector: ' + $('neighborhood').value.trim(), '🐾 Para: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
+    const lines = ['Dögker en Casa', '', '¡Hola, Dögker! 👋🐾 Quiero consultar disponibilidad para acompañar a ' + (many ? 'mis peluditos.' : 'mi peludito.'), '', '📍 Ciudad: ' + city, '🏡 Barrio o sector: ' + $('neighborhood').value.trim(), '🐾 Para: ' + pet, '', '🗓️ Este es el cuidado que necesito:'];
     latest.lines.forEach((line, i) => { const icon = line.service.id === 'night' ? '🌙' : '🐾'; lines.push('', icon + ' ' + (i + 1) + '. ' + line.service.label, '📅 ' + rangeText(line), line.count + (line.count === 1 ? ' servicio × ' : ' servicios × ') + money(line.rate) + ' = ' + money(line.subtotal)); });
     lines.push('', '💛 ' + ($('pets').value === 'custom' ? 'Base orientativa por ajustar: ' : 'Total orientativo: ') + money(latest.total) + ' COP', 'Entiendo que la cobertura, la disponibilidad y el valor final se confirman por WhatsApp, igual que las fechas especiales y los cuidados adicionales.', '', '📲 Me gustaría recibir avisos, fotos y reportes en tiempo real, y poder pedir una videollamada.', '', '🤝 ¿Tienen disponibilidad? Me gustaría coordinar el encuentro presencial gratuito y sin compromiso.');
     const message = lines.join('\n');

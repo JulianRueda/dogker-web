@@ -94,7 +94,7 @@ function applyCatalog({ cats, prods, txt }) {
   $("#mainNav").innerHTML = `<a href="/">Inicio</a>
     <div class="dd"><button class="dd__btn" id="prodBtn" aria-expanded="false" aria-controls="prodMenu">Productos<svg class="ic" aria-hidden="true"><use href="#i-chev"/></svg></button>
       <div class="dd__menu" id="prodMenu"><a href="/catalogo/todo"><b>Ver todo</b></a>${DEPTS.map((d) => `<a href="/catalogo/${d.slug}">${esc(d.name)}</a>`).join("")}</div></div>
-    <a href="/dogker-en-casa">Dogker en Casa</a>
+    <a href="/dogker-en-casa">Dögker en Casa</a>
     <a href="/conocenos">Conócenos</a>
     <a href="/contacto">Contáctanos</a>`;
   const btn = $("#prodBtn"), dd = btn.parentElement;
@@ -480,7 +480,7 @@ function renderInfo(page) {
 
 // Página propia; sus estilos y código se descargan al abrirla.
 function renderEnCasa() {
-  document.title = "Dogker en Casa · Dögker";
+  document.title = "Dögker en Casa · Dögker";
   if ($("#enCasa")) return; // repintado con datos nuevos: no borrar lo que la persona ya escribió
   main.innerHTML = `<div id="enCasa"></div>`;
   const host = $("#enCasa");
@@ -490,7 +490,7 @@ function renderEnCasa() {
 // Conócenos: texto de marca (Dogker_Conocenos_contenido_para_web); los destinos de los botones son rutas internas.
 function renderConocenos() {
   document.title = "Conócenos · Dögker";
-  const how = [["Con calidad en los detalles", "Damos protagonismo a lo que hace útil cada producto: sus materiales, acabados, medidas y funciones. Compartimos información clara para ayudarte a elegir de acuerdo con las necesidades de tu mascota."], ["Con atención cercana", "Escuchamos lo que buscas y te acompañamos durante tu solicitud. Desde la elección de un producto hasta la coordinación de un servicio, buscamos que tengas claridad sobre lo que recibirás y cómo continuar."], ["Con respeto por su rutina", "Cada peludito tiene su forma de jugar, descansar y relacionarse. En Dogker en casa acordamos el acompañamiento con su familia para cuidar esos hábitos en un entorno que le resulta familiar."], ["Con comunicación clara", "Revisamos contigo la disponibilidad y los detalles antes de confirmar un pedido o una reserva. Queremos construir confianza a través de una atención amable, información comprensible y acuerdos claros."]];
+  const how = [["Con calidad en los detalles", "Damos protagonismo a lo que hace útil cada producto: sus materiales, acabados, medidas y funciones. Compartimos información clara para ayudarte a elegir de acuerdo con las necesidades de tu mascota."], ["Con atención cercana", "Escuchamos lo que buscas y te acompañamos durante tu solicitud. Desde la elección de un producto hasta la coordinación de un servicio, buscamos que tengas claridad sobre lo que recibirás y cómo continuar."], ["Con respeto por su rutina", "Cada peludito tiene su forma de jugar, descansar y relacionarse. En Dögker en casa acordamos el acompañamiento con su familia para cuidar esos hábitos en un entorno que le resulta familiar."], ["Con comunicación clara", "Revisamos contigo la disponibilidad y los detalles antes de confirmar un pedido o una reserva. Queremos construir confianza a través de una atención amable, información comprensible y acuerdos claros."]];
   const values = [["Cercanía", "Escuchar a cada familia y hablar con claridad, calidez y respeto. Queremos que sientas que hay personas dispuestas a acompañarte detrás de cada conversación."], ["Calidad y funcionalidad", "Dar importancia a los detalles que aportan valor al día a día de las mascotas. Buscamos que nuestros productos y servicios respondan a necesidades concretas de cuidado."], ["Confianza", "Construir relaciones a través de información clara, atención responsable y acuerdos que nos permitan cuidar cada pedido y cada servicio."], ["Respeto por los peluditos", "Reconocer que cada mascota tiene necesidades y hábitos propios. Su bienestar orienta la forma en que nos comunicamos y acompañamos a sus familias."]];
   main.innerHTML = `
   <section class="cn-hero"><div class="wrap cn-hero__in">
@@ -501,13 +501,13 @@ function renderConocenos() {
   </div></section>
 
   <section class="section wrap cn-split"><h2>Quiénes somos</h2>
-    <div class="cn-big"><p>Somos Dogker, una marca colombiana dedicada al bienestar de las mascotas y a la tranquilidad de quienes las cuidan. Ofrecemos productos y accesorios funcionales, confiables y de calidad, junto con servicios de cuidado en el hogar que acompañan las necesidades de cada familia.</p>
+    <div class="cn-big"><p>Somos Dögker, una marca colombiana dedicada al bienestar de las mascotas y a la tranquilidad de quienes las cuidan. Ofrecemos productos y accesorios funcionales, confiables y de calidad, junto con servicios de cuidado en el hogar que acompañan las necesidades de cada familia.</p>
     <p class="muted">Creemos que los peluditos son una parte esencial de la vida en casa. Por eso, construimos una marca cercana, alegre y respetuosa, que combina el cariño por los animales con la seriedad que merece su cuidado.</p></div></section>
 
   <section class="wrap cn-do"><h2 class="cn-h2">Qué hacemos</h2>
     <div class="cn-do__grid">
       <article class="cn-card"><img src="/assets/conocenos-productos.webp" alt="" width="1672" height="941" loading="lazy"><div><h3>Productos para su día a día</h3><p>Reunimos productos y accesorios para el juego, el paseo y el cuidado de las mascotas. Queremos que cada elección responda a una necesidad real y que puedas conocer sus materiales, detalles y características antes de decidir.</p></div></article>
-      <article class="cn-card cn-card--red"><img src="/en-casa/dog-at-home.jpg" alt="" width="1600" height="2133" loading="lazy"><div><h3>Dogker en casa</h3><p>Acompañamos a tu peludito en su propio hogar con visitas, compañía por horas y noches programadas. Coordinamos el cuidado según su rutina y el servicio acordado, y confirmamos contigo la cobertura, la disponibilidad y los detalles de la reserva por WhatsApp.</p></div></article>
+      <article class="cn-card cn-card--red"><img src="/en-casa/dog-at-home.jpg" alt="" width="1600" height="2133" loading="lazy"><div><h3>Dögker en casa</h3><p>Acompañamos a tu peludito en su propio hogar con visitas, compañía por horas y noches programadas. Coordinamos el cuidado según su rutina y el servicio acordado, y confirmamos contigo la cobertura, la disponibilidad y los detalles de la reserva por WhatsApp.</p></div></article>
     </div></section>
 
   <section class="cn-how"><div class="wrap section"><h2 class="cn-h2">Cómo lo hacemos</h2>
@@ -524,12 +524,12 @@ function renderConocenos() {
   <section class="cn-essence"><div class="wrap cn-essence__in">
     <div class="cn-logo"><img src="/assets/logo-dogker.png" alt="Logotipo de Dögker" width="1600" height="670" loading="lazy"></div>
     <div><h2>Nuestra esencia</h2>
-      <p>Nuestra identidad nace de una forma cálida y alegre de entender el cuidado. El logotipo de Dogker, ilustrado a mano e inspirado en la silueta y la personalidad de un perro salchicha, expresa cercanía, autenticidad y cariño por los peluditos.</p>
+      <p>Nuestra identidad nace de una forma cálida y alegre de entender el cuidado. El logotipo de Dögker, ilustrado a mano e inspirado en la silueta y la personalidad de un perro salchicha, expresa cercanía, autenticidad y cariño por los peluditos.</p>
       <p class="muted">Esa personalidad también está en nuestra forma de acompañarte: una marca amigable y juguetona, con la claridad y el respeto que merece el bienestar animal.</p></div></div></section>
 
   <section class="section wrap cn-close"><h2>Conoce lo que tenemos para tu peludito</h2>
     <p class="muted">Explora nuestros productos o descubre cómo podemos acompañarlo en casa. Estamos para ayudarte a encontrar una opción que se ajuste a sus necesidades.</p>
-    <div class="cn-close__cta"><a class="btn btn--primary" href="/catalogo/todo">Ver productos</a><a class="btn btn--secondary" href="/dogker-en-casa">Conocer Dogker en casa</a></div>
+    <div class="cn-close__cta"><a class="btn btn--primary" href="/catalogo/todo">Ver productos</a><a class="btn btn--secondary" href="/dogker-en-casa">Conocer Dögker en casa</a></div>
     <img class="cn-close__img" src="/assets/conocenos-juguetes.webp" alt="" width="1672" height="941" loading="lazy"></section>`;
   revealAll(main, ".cn-split>*, .cn-h2, .cn-card, .cn-tile, .cn-vm article, .cn-values li, .cn-essence__in>*, .cn-close>*");
 }
