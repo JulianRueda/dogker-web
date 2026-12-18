@@ -2,7 +2,7 @@ import { DK, supabase, $, esc, icon, spinner, toast, errMsg, confirmDialog, requ
 
 await requireSession("productos");
 const app = $("#app");
-const id = new URLSearchParams(location.search).get("id");
+const qs = new URLSearchParams(location.search), id = qs.get("id"), dupId = qs.get("dup"); // ?dup=<id>: producto nuevo copiado de otro
 
 let prod = { name: "", description: "", dimensions: "", category_id: null, variant_label: "Talla", is_active: true, is_featured: false };
 let images = [];   // { id?, url, blob?, busy? }  — el orden del arreglo es el orden en la tienda (0 = principal)
@@ -17,8 +17,8 @@ async function load() {
   const c = await supabase.from("categories").select("id, name, parent_id, display_order");
   if (c.error) return toast(errMsg(c.error), "err");
   cats = c.data.sort((a, b) => a.display_order - b.display_order);
-  if (id) {
-    const { data, error } = await supabase.from("products").select("*, product_images(*), product_variants(*)").eq("id", id).single();
+  if (id || dupId) {
+    const { data, error } = await supabase.from("products").select("*, product_images(*), product_variants(*)").eq("id", id || dupId).single();
     if (error) { app.innerHTML = `<div class="empty-a">No encontramos este producto. <a href="/admin/productos/">Volver a la lista</a></div>`; return; }
     const { product_images: pi, product_variants: pv, ...rest } = data;
     prod = rest;
@@ -26,6 +26,12 @@ async function load() {
     images = pi.sort((a, b) => a.display_order - b.display_order).map((i) => ({ id: i.id, url: i.image_url }));
     variants = pv.sort((a, b) => a.display_order - b.display_order).map(({ id, size_label, price, sale_price, in_stock }) => ({ id, size_label, price, sale_price, in_stock }));
     original.variantIds = variants.map((v) => v.id); original.imageIds = images.map((i) => i.id);
+    if (dupId && !id) { // copia: mismos datos y precios, sin fotos ni color; es un producto nuevo
+      const { id: _i, slug: _s, display_order: _d, created_at: _c, updated_at: _u, ...copy } = prod;
+      prod = copy; parts.color = ""; prod.name = DK.composeName(parts);
+      images = []; original.imageIds = []; original.variantIds = [];
+      variants = variants.map((v) => ({ ...v, id: crypto.randomUUID() })); dirty = true;
+    }
   }
   if (!variants.length) variants.push(newVariant());
   render();
@@ -53,7 +59,7 @@ function render() {
   document.title = `${id ? prod.name || "Producto" : "Nuevo producto"} · Panel Dögker`;
   app.innerHTML = `
     <a href="/admin/productos/" class="abtn abtn--ghost" style="margin-left:-12px">${icon("left")}Productos</a>
-    <div class="ahead"><div><h1>${id ? esc(prod.name) : "Nuevo producto"}</h1>${prod.slug ? `<p class="muted">Ref. ${esc(prod.slug)} · <a href="/p/${esc(prod.slug)}" target="_blank" rel="noopener">ver en la tienda</a></p>` : ""}</div></div>
+    <div class="ahead"><div><h1>${id ? esc(prod.name) : "Nuevo producto"}</h1>${dupId && !id ? `<p class="muted">Copia de otro producto: elige el color y sube sus fotos. Los precios y tallas ya vienen copiados.</p>` : ""}${prod.slug ? `<p class="muted">Ref. ${esc(prod.slug)} · <a href="/p/${esc(prod.slug)}" target="_blank" rel="noopener">ver en la tienda</a></p>` : ""}</div>${id ? `<a class="abtn" href="/admin/productos/editar/?dup=${esc(id)}">${icon("plus")}Duplicar con otro color</a>` : ""}</div>
 
     <section class="acard"><h2>Información</h2>
       <label class="field"><span>Nombre del producto *</span><input id="p_base" value="${esc(parts.base)}" maxlength="110" placeholder="Ej. Arnés Honey" required>
@@ -218,4 +224,5 @@ async function remove() {
 
 addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
 await load();
+if (dupId && !id) $("#p_colorSel")?.focus();
 if (new URLSearchParams(location.search).has("creado")) toast("Producto creado. Ya se ve en la tienda.");
