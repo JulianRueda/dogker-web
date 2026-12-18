@@ -40,6 +40,15 @@ function catOptions() {
   }).join("");
 }
 
+const cap = (c) => c[0].toUpperCase() + c.slice(1);
+const colorNames = () => Object.keys(DK.SWATCH).map(cap).sort((x, y) => x.localeCompare(y, "es"));
+const colorIsCustom = () => (colorMode === "otro") || (parts.color && !colorNames().some((c) => c.toLowerCase() === parts.color.trim().toLowerCase()));
+function colorOptions() {
+  const cur = parts.color.trim().toLowerCase(), custom = colorIsCustom();
+  return `<option value="">Sin color</option>` + colorNames().map((c) => `<option ${!custom && c.toLowerCase() === cur ? "selected" : ""}>${c}</option>`).join("") + `<option value="__otro" ${custom ? "selected" : ""}>Otro color o diseño…</option>`;
+}
+let colorMode = ""; // "otro" mientras se escribe un color que no está en la lista
+
 function render() {
   document.title = `${id ? prod.name || "Producto" : "Nuevo producto"} · Panel Dögker`;
   app.innerHTML = `
@@ -50,9 +59,9 @@ function render() {
       <label class="field"><span>Nombre del producto *</span><input id="p_base" value="${esc(parts.base)}" maxlength="110" placeholder="Ej. Arnés Honey" required>
         <small>Sin el color ni la talla: van en los campos de abajo.</small></label>
       <div class="grid2">
-        <label class="field"><span>Color o diseño (opcional)</span><input id="p_color" list="colors" value="${esc(parts.color)}" maxlength="30" placeholder="Ej. Rojo">
-          <datalist id="colors">${Object.keys(DK.SWATCH).map((c) => `<option>${c[0].toUpperCase() + c.slice(1)}</option>`).join("")}</datalist>
-          <small>Crea un producto por color, con el mismo nombre: la tienda los muestra en una sola ficha.</small></label>
+        <div class="field"><label for="p_colorSel"><span>Color o diseño (opcional)</span></label><select id="p_colorSel">${colorOptions()}</select>
+          <input id="p_color" value="${esc(parts.color)}" maxlength="30" placeholder="Ej. Dinosaurio" ${colorIsCustom() ? "" : "hidden"} style="margin-top:8px" aria-label="Otro color o diseño">
+          <small>Crea un producto por color, con el mismo nombre: la tienda los muestra en una sola ficha.</small></div>
         <label class="field"><span>Talla del producto (opcional)</span><select id="p_size"><option value="">No aplica</option>${DK.SIZES.map((s) => `<option ${parts.size === s ? "selected" : ""}>${s}</option>`).join("")}</select>
           <small>Solo si cada talla es un producto aparte con sus propias fotos. Si no, usa «Tallas y precios».</small></label>
       </div>
@@ -105,6 +114,11 @@ function render() {
 const touch = () => { dirty = true; const s = $("#state"); if (s) s.textContent = "Tienes cambios sin guardar."; };
 
 function wire() {
+  $("#p_colorSel").onchange = (e) => {
+    const v = e.target.value; colorMode = v === "__otro" ? "otro" : "";
+    if (v === "__otro") { $("#p_color").hidden = false; $("#p_color").focus(); return; }
+    $("#p_color").hidden = true; $("#p_color").value = v; $("#p_color").dispatchEvent(new Event("input"));
+  };
   ["base", "color", "size"].forEach((k) => ($("#p_" + k).oninput = (e) => { parts[k] = e.target.value; prod.name = parts.base.trim() ? DK.composeName(parts) : ""; $("#fullName").textContent = prod.name || "—"; touch(); }));
   ["description", "dimensions", "variant_label"].forEach((k) => ($("#" + k).oninput = (e) => { prod[k] = e.target.value; touch(); }));
   $("#variant_label").onchange = render;
