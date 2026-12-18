@@ -87,7 +87,10 @@
   function dimensions(desc) { const m = /Dimensiones?:\s*([^\n]+?)(?=\s*$|\s+[A-Z][a-z]+:)/.exec(desc || ""); return m ? m[1].trim() : null; }
   function cleanDesc(desc) { return (desc || "").replace(/\s*(Color|Tallas|Precios?|Dimensiones?|Presentaciones?|Contenido):[\s\S]*$/, "").trim(); }
 
-  const SWATCH = { rojo: "#C62128", negro: "#232323", negra: "#232323", verde: "#3E7F4A", azul: "#2459A8", durazno: "#F2A27C", rosado: "#F08DB4", rosada: "#F08DB4", "rosado claro": "#F7BCD2", "rosado oscuro": "#D94C86", gris: "#9A9A9A", amarillo: "#F2C230", morado: "#7B3FA0", camuflado: "#6B6A3E", beige: "#D9C7A7", fucsia: "#D6247F", turquesa: "#2BB5B0", rosa: "#F08DB4", roja: "#C62128", amarilla: "#F2C230", morada: "#7B3FA0", naranja: "#EE7B22" };
+  const SWATCH = { rojo: "#C62128", negro: "#232323", negra: "#232323", verde: "#3E7F4A", azul: "#2459A8", durazno: "#F2A27C", rosado: "#F08DB4", rosada: "#F08DB4", "rosado claro": "#F7BCD2", "rosado oscuro": "#D94C86", gris: "#9A9A9A", amarillo: "#F2C230", morado: "#7B3FA0", camuflado: "#6B6A3E", beige: "#D9C7A7", fucsia: "#D6247F", turquesa: "#2BB5B0", rosa: "#F08DB4", roja: "#C62128", amarilla: "#F2C230", morada: "#7B3FA0", naranja: "#EE7B22",
+    blanco: "#F4F1EA", cafe: "#6F4A2F", crema: "#F3E6C4", dorado: "#D9B13B", plateado: "#BFC3C8", lila: "#B79AD6", vinotinto: "#6E1B2B", "azul claro": "#8CBFE8", "azul oscuro": "#17306B", "verde claro": "#9AD08A", "verde oscuro": "#1F5130", coral: "#F2766B", mostaza: "#BF8F12", menta: "#A6E3C7" };
+  // Lista del panel: un nombre por color (SWATCH conserva además roja, negra, rosada… para los productos ya cargados).
+  const COLORS = ["Amarillo", "Azul", "Azul claro", "Azul oscuro", "Beige", "Blanco", "Café", "Camuflado", "Coral", "Crema", "Dorado", "Durazno", "Fucsia", "Gris", "Lila", "Menta", "Morado", "Mostaza", "Naranja", "Negro", "Plateado", "Rojo", "Rosado", "Rosado claro", "Rosado oscuro", "Turquesa", "Verde", "Verde claro", "Verde oscuro", "Vinotinto"];
   const swatchOf = (v) => SWATCH[norm(v)] || null;
 
   const SYN = { gato: ["gato", "arena", "arenera", "minino"], perro: ["perro", "arnes", "correa", "collar"], cama: ["cama"], juguete: ["juguete", "lazo", "peluche", "tpr"], arena: ["arena", "tofu", "arenera"], comida: ["comedero", "bebedero", "premio", "dispensador"], paseo: ["arnes", "correa", "collar", "transportador", "portabolsas"] };
@@ -127,6 +130,6 @@
   // ?v=: cambia la URL para que los navegadores no reusen un 404 guardado en caché (Vercel cachea /imagenes 30 días, incluso los 404).
   const pic = (url, small) => (/^\/imagenes\/[^?#]+\.(jpe?g|png|webp)$/i.test(url || "") ? url.replace(/\.(jpe?g|png|webp)$/i, small ? "-540.webp" : ".webp") + "?v=2" : url);
 
-  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, splitSize, mergeSizes, sizeRank, SIZES, SWATCH, parseName, composeName, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
+  const api = { pic, WA_NUMBER: "573125575932", DEPTS, norm, slugify, cop, collectionOf, deptOf, splitName, splitSize, mergeSizes, sizeRank, SIZES, SWATCH, COLORS, parseName, composeName, parseSizes, parsePresentations, dimensions, cleanDesc, swatchOf, matches, deliveryEstimate, waMessage };
   root.DK = api; // window.DK en el navegador, globalThis.DK en Node (tests y seed)
 })(globalThis);

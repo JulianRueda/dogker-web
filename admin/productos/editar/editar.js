@@ -46,8 +46,7 @@ function catOptions() {
   }).join("");
 }
 
-const cap = (c) => c[0].toUpperCase() + c.slice(1);
-const colorNames = () => Object.keys(DK.SWATCH).map(cap).sort((x, y) => x.localeCompare(y, "es"));
+const colorNames = () => DK.COLORS;
 const colorIsCustom = () => (colorMode === "otro") || (parts.color && !colorNames().some((c) => c.toLowerCase() === parts.color.trim().toLowerCase()));
 function colorOptions() {
   const cur = parts.color.trim().toLowerCase(), custom = colorIsCustom();
