@@ -177,10 +177,9 @@ function renderHome() {
   document.title = "Dögker · Productos premium para tu mascota";
   const feat = P.filter((p) => p.featured);
   // Hero: una foto grupal por colección, enlazada a su categoría, y el texto fijo debajo.
-  // El "Desde" ignora las palas sueltas de Areneras: es un accesorio, no una arenera.
   const banners = HERO_BANNERS.map(([col, src], i) => {
     const d = DEPTS.find((x) => x.cols.includes(col));
-    const price = priceLabel({ variants: P.filter((p) => p._col === col && !p.nombre.startsWith("Pala ")).flatMap((p) => p.variants) });
+    const price = priceLabel({ variants: P.filter((p) => p._col === col).flatMap((p) => p.variants) });
     return { label: col, html: `<a class="hero__banner" href="/catalogo/${d ? `${d.slug}?col=${slugify(col)}` : "todo"}"><img src="${src}" alt="${esc(col)}" width="1672" height="941" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}><span class="hero__tag"><small>Categoría</small><span>${esc(col)}</span><b>${price}</b></span></a>` };
   });
   const arena = BY[t("arena_product_ref")];
